@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "examplemod",
+  "name": "examplemod",
+  "description": "Every-Allay-feature multi-loader integration example.",
+  "custom": {
+    "loom:injected_interfaces": {
+      "com/example/examplemod/placeholder/GameEntity": [
+        "com/example/examplemod/Mountable"
+      ]
+    }
+  }
+}

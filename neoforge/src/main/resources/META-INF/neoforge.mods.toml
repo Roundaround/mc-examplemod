@@ -1,0 +1,8 @@
+license = "All Rights Reserved"
+modLoader = "javafml"
+loaderVersion = "[1,)"
+[[mods]]
+	displayName = "examplemod"
+	description = "Every-Allay-feature multi-loader integration example."
+	modId = "examplemod"
+	interfaceInjections = "META-INF/interface_injections.json"
