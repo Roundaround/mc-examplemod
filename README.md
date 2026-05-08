@@ -41,7 +41,7 @@ The first invocation pulls down ~100 MB of Mojang artifacts (game JAR, libraries
 
 - [x] **C1** — multi-loader scaffold (this commit).
 - [x] **C2** — every Allay DSL surface wired on each loader (variants, constants, annotations, modrinth, curseforge, release, prepareDevWorld). Common code carries 4 entrypoints, 3 mixins, 1 injected interface; `processAnnotations` is green on Fabric and NeoForge. Forge configures but `compileJava` fails because no Forge release for MC 26.1 has shipped yet (`net.minecraftforge:forge:*` 26.1-compatible coord is unavailable on `https://maven.minecraftforge.net/`); revisit when Forge ships a 26.1 release.
-- [ ] **C3** — bundle Trove for config + UI; use the `library { coordinates = "me.roundaround:trove" }` block.
+- [x] **C3** — Trove bundled via `library { coordinates = "me.roundaround:trove"; perLoader = true; modules = setOf("config-gui") }` on fabric/ and neoforge/. ExampleModConfig (4 option types) + ExampleModConfigScreen + Fabric ModMenuIntegration in source. Verified against the four CONTINUATION.md C3 contracts: relocated namespace (244 classes Fabric / 203 NeoForge), merged lang (70 keys, zero unexpanded `${modId}`), rewritten mixin configs (consumer + Trove originals), library FMJs stripped.
 - [ ] **C4** — `runClient` validated on each loader.
 
 `runClient` on NeoForge is unblocked by Allay's A2 fix
