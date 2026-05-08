@@ -1,0 +1,50 @@
+# examplemod
+
+Every-Allay-feature multi-loader integration example. Lives at the workspace root (sibling to `allay/`, `trove/`, etc.) rather than under `allay/examples/` because it exercises the full surface across three loaders and a real bundled library — the smaller targeted examples already have homes:
+
+- `allay/examples/sample-consumer/` — single-loader DSL-surface demonstration.
+- `allay/examples/trove-bundle-test/` — Phase 11 library-bundling pipeline regression target.
+
+This project's purpose is the maintainer-only `runClient` smoke and the visual end-to-end demonstration of Allay + Trove, and it is **not a published mod**.
+
+## Layout
+
+```
+examplemod/
+  settings.gradle.kts        # registers fabric, neoforge, forge subprojects
+  gradle.properties          # shared identity (group_id, mod_version, minecraft_version)
+  common/                    # loader-agnostic source, src-merged into each loader project
+    src/main/{java,resources}/
+  fabric/
+    build.gradle.kts         # applies me.roundaround.allay; loader=fabric
+    gradle.properties        # mod_id=examplemod, loader=fabric, fabric_version, mod_menu_version
+    src/main/java/com/example/examplemod/fabric/...
+  neoforge/                  # loader=neoforge; NeoForge 26.1+ (fml.startup.Client entry)
+  forge/                     # loader=forge; least-validated of the three
+```
+
+`common/` is **not** a Gradle subproject — its contents are wired into each loader subproject via `sourceSets.main.{java,resources}.srcDir(...)` and compiled three times. This mirrors Trove's layout (`trove/modules/{module}/common/`) and avoids the "common runtime artifact" trap.
+
+## Running
+
+Each loader's `runClient` launches the dev game (needs OpenGL on the host):
+
+```sh
+./gradlew :fabric:runClient
+./gradlew :neoforge:runClient
+./gradlew :forge:runClient
+```
+
+The first invocation pulls down ~100 MB of Mojang artifacts (game JAR, libraries, asset index, asset objects); subsequent runs are cheap.
+
+## Status (per CONTINUATION.md C-section)
+
+- [x] **C1** — multi-loader scaffold (this commit).
+- [ ] **C2** — wire every Allay DSL surface (variants, constants, annotations, modrinth, curseforge, release, library, prepareDevWorld).
+- [ ] **C3** — bundle Trove for config + UI; use the `library { coordinates = "me.roundaround:trove" }` block.
+- [ ] **C4** — `runClient` validated on each loader.
+
+`runClient` on NeoForge is unblocked by Allay's A2 fix
+(`net.neoforged.fml.startup.Client` + userdev `runs.{type}` integration). Forge
+remains pending end-to-end verification — `runClient` may need ad-hoc debugging
+when first wired.
