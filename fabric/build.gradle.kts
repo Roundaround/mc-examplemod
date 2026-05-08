@@ -8,6 +8,28 @@ plugins {
 }
 
 allay {
+    // Library bundling (SPEC §5.4 / Phase 11). Requested module set
+    // {config-gui} closes transitively to {config-gui, config, gui,
+    // observables, core} via moduleDependencies; perLoader=true selects
+    // the per-loader artifact ID pattern (trove-fabric-{module}). Trove
+    // 5.0.0 must be present in Maven Local — see ../trove for the
+    // upstream build.
+    library {
+        coordinates.set("me.roundaround:trove")
+        version.set("5.0.0")
+        local.set(true)
+        perLoader.set(true)
+        modules.set(setOf("config-gui"))
+        moduleDependencies.set(mapOf(
+            "config-gui"  to setOf("config", "gui", "observables"),
+            "config"      to setOf("core", "observables"),
+            "core"        to emptySet(),
+            "gui"         to emptySet(),
+            "network"     to emptySet(),
+            "observables" to emptySet(),
+        ))
+    }
+
     // Constants (SPEC §5.7) — emitted as `com.example.examplemod.generated.Constants`
     // alongside the always-included GROUP_ID / MOD_ID / VERSION fields.
     constants {
