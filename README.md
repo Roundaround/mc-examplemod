@@ -40,7 +40,7 @@ The first invocation pulls down ~100 MB of Mojang artifacts (game JAR, libraries
 ## Status (per CONTINUATION.md C-section)
 
 - [x] **C1** — multi-loader scaffold (this commit).
-- [ ] **C2** — wire every Allay DSL surface (variants, constants, annotations, modrinth, curseforge, release, library, prepareDevWorld).
+- [x] **C2** — every Allay DSL surface wired on each loader (variants, constants, annotations, modrinth, curseforge, release, prepareDevWorld). Common code carries 4 entrypoints, 3 mixins, 1 injected interface; `processAnnotations` is green on Fabric and NeoForge. Forge configures but `compileJava` fails because no Forge release for MC 26.1 has shipped yet (`net.minecraftforge:forge:*` 26.1-compatible coord is unavailable on `https://maven.minecraftforge.net/`); revisit when Forge ships a 26.1 release.
 - [ ] **C3** — bundle Trove for config + UI; use the `library { coordinates = "me.roundaround:trove" }` block.
 - [ ] **C4** — `runClient` validated on each loader.
 
