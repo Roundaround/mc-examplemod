@@ -2,19 +2,24 @@ package com.example.examplemod.fabric.entrypoint;
 
 import com.example.examplemod.fabric.content.FabricBlocks;
 import me.roundaround.allay.api.Entrypoint;
+import net.fabricmc.api.ModInitializer;
 
 // @Entrypoint(MAIN) — picked up by Allay's bytecode scan and emitted into
-// fabric.mod.json's `entrypoints.main` array. The no-arg constructor body is
-// the init contract Allay's annotation API uses on Fabric / Quilt; FML
-// loaders (NeoForge / Forge) use @Mod-annotated classes instead and ignore
-// this entry, so all four entrypoint classes live in the fabric/ subproject.
+// fabric.mod.json's `entrypoints.main` array. Fabric Loader resolves each
+// entrypoint by reading the FQN out of the manifest, instantiating the
+// class via its public no-arg constructor, AND THEN casting the instance
+// to the expected interface type before invoking the interface method.
+// `main` expects ModInitializer + onInitialize(); a class that doesn't
+// implement the interface throws ClassCastException at lookup time.
+//
+// Allay's @Entrypoint annotation only handles the manifest emission; the
+// loader-side interface contract is the consumer's responsibility. The
+// other three lifecycle classes in this package follow the same pattern
+// with their own interfaces.
 @Entrypoint(Entrypoint.MAIN)
-public final class ModMain {
-    public ModMain() {
-        // Block + BlockItem registration runs eagerly in Fabric mod init.
-        // The static fields on FabricBlocks are constructed when the class
-        // is first loaded; calling register() pushes them into the global
-        // registries.
+public final class ModMain implements ModInitializer {
+    @Override
+    public void onInitialize() {
         FabricBlocks.register();
     }
 }

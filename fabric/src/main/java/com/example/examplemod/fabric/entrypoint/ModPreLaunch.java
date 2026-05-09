@@ -1,12 +1,15 @@
 package com.example.examplemod.fabric.entrypoint;
 
 import me.roundaround.allay.api.Entrypoint;
+import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
 
-// PRE_LAUNCH runs before the loader bootstraps; useful for setup that has to
-// happen before any other mod's entry runs. Fabric/Quilt-only — NeoForge/Forge
-// don't have an analog in their lifecycle.
+// @Entrypoint(PRE_LAUNCH) → fabric.mod.json's `entrypoints.preLaunch` array.
+// Fabric Loader casts to PreLaunchEntrypoint; the slot fires before any
+// `main` / `client` entrypoints, so it's the right place for setup that
+// other mods' init might depend on. NeoForge / Forge don't have an analog.
 @Entrypoint(Entrypoint.PRE_LAUNCH)
-public final class ModPreLaunch {
-    public ModPreLaunch() {
+public final class ModPreLaunch implements PreLaunchEntrypoint {
+    @Override
+    public void onPreLaunch() {
     }
 }
