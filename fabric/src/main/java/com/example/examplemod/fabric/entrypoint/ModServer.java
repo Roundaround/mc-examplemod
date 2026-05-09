@@ -1,4 +1,4 @@
-package com.example.examplemod.entrypoint;
+package com.example.examplemod.fabric.entrypoint;
 
 import me.roundaround.allay.api.Entrypoint;
 
