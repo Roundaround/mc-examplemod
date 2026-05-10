@@ -6,9 +6,16 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
-// NeoForge 26.1+ entry point. Discovered by FML via neoforge.mods.toml at
-// runtime; the constructor runs at mod load. The two-arg shape
+// NeoForge 26.1+ entry point. FML discovers it by class-scanning for
+// @Mod at runtime; the constructor runs at mod load. The two-arg shape
 // (IEventBus, ModContainer) is the canonical NeoForge 26.1+ signature.
+//
+// Allay's bytecode scanner picks up the @Mod annotation at build time and
+// folds the class FQN into the `main` entrypoint reporting (so
+// processAnnotations counts it the same way a Fabric @Entrypoint(MAIN)
+// would), and the TOML manifest patcher validates that exactly one @Mod
+// class exists with a value matching the configured mod_id ("examplemod"
+// here). Writing @Entrypoint(MAIN) on this class is allowed but redundant.
 @Mod("examplemod")
 public final class NeoForgeMod {
     public NeoForgeMod(IEventBus modBus, ModContainer container) {
