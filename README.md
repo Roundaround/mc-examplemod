@@ -69,24 +69,18 @@ when first wired.
 
 ## Forge bring-up
 
-As of 2026-05-09 Forge 26.1 has shipped — eight builds, latest `26.1-62.0.9`,
+Forge 26.1 has shipped — eight builds and counting, latest `26.1-62.0.9`,
 listed at https://files.minecraftforge.net/net/minecraftforge/forge/index_26.1.html.
 The earlier "no Forge release for MC 26.1" caveat in this README and in
 `forge/gradle.properties` was stale and has been corrected. Allay's
 dep-resolution + `LoaderUserdevLibrariesValueSource` chain handle
-`net.minecraftforge:forge:26.1-62.0.9` cleanly; `:forge:compileJava` makes
-it past dep resolution and into javac, where it then fails for these
-source-side reasons:
+`net.minecraftforge:forge:26.1-62.0.9` cleanly (Allay's `LoaderProfile`
+auto-prefixes `minecraft_version-` for the Forge coord, so
+`loader_version` stays the plain Forge component, e.g. `62.0.9`);
+`:forge:compileJava` makes it past dep resolution and into javac, where
+it then fails for these source-side reasons:
 
-1. **`loader_version` coord-format quirk.** Forge's maven coord uses the
-   `{mc}-{forge}` convention (`net.minecraftforge:forge:26.1-62.0.9`),
-   unlike NeoForge whose version string already encodes the MC version
-   (`26.1.X.Y`). `forge/gradle.properties` therefore has to spell out the
-   full `26.1-62.0.9` for `loader_version` today. The cleaner fix is on
-   the Allay side: `LoaderProfile.FORGE.launcherCoordinate(...)` should
-   prefix `minecraft_version-` automatically so consumers can keep
-   `loader_version=62.0.9`. Tracked separately from this scaffold.
-2. **Forge 26.1's API has converged toward NeoForge's, but
+1. **Forge 26.1's API has converged toward NeoForge's, but
    `ForgeMod.java` / `ForgeBlocks.java` still use pre-26.1 idioms.**
    Compile errors center on `net.minecraftforge.eventbus.api.IEventBus`,
    `net.minecraftforge.registries.{DeferredRegister, ForgeRegistries,
@@ -94,7 +88,7 @@ source-side reasons:
    — all gone in 26.1. The replacement shape is almost certainly a
    near-mirror of `NeoForgeMod.java` / `NeoForgeBlocks.java`, but
    verifying the exact 26.1 package layout is its own piece of work.
-3. **Trove isn't bundled on the Forge subproject.** `fabric/build.gradle.kts`
+2. **Trove isn't bundled on the Forge subproject.** `fabric/build.gradle.kts`
    and `neoforge/build.gradle.kts` both apply
    `library { coordinates = "me.roundaround:trove"; perLoader = true; modules = setOf("config-gui") }`,
    but `forge/build.gradle.kts` doesn't. `common/`'s `ExampleModConfig` /
@@ -104,6 +98,6 @@ source-side reasons:
    Trove publishes a Forge variant.
 
 The order to actually unblock Forge end-to-end is roughly: (1) → (2) →
-(3) → re-run `:forge:processAnnotations` (already passes its scanner
-contract once the source compiles, since `@Mod("examplemod")` on
-`ForgeMod` is recognized via the Forge-specific descriptor) → `:forge:runClient`.
+re-run `:forge:processAnnotations` (already passes its scanner contract
+once the source compiles, since `@Mod("examplemod")` on `ForgeMod` is
+recognized via the Forge-specific descriptor) → `:forge:runClient`.
