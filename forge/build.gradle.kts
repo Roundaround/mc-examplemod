@@ -60,6 +60,18 @@ allay {
     }
 }
 
+// Same shape as fabric/'s and neoforge/'s troveBundle blocks — see
+// fabric/'s comments for the contract. perLoader=true rewrites to
+// me.roundaround:trove-forge-{module} at resolution time.
+// Resolution fails today: Trove's Forge-axis JARs don't exist yet
+// (workspace TASKS.md P5). Landing the deps now keeps M3's surface
+// symmetric across all three loaders; the failure surfaces only when
+// :forge:build resolves troveBundle (M5 / F5 territory).
+dependencies {
+    "troveBundle"("me.roundaround:trove-config-gui")
+    "troveBundle"("me.roundaround:trove-network")
+}
+
 sourceSets.main.get().java.srcDir(layout.projectDirectory.dir("../common/src/main/java"))
 sourceSets.main.get().resources.srcDir(layout.projectDirectory.dir("../common/src/main/resources"))
 

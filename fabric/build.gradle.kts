@@ -87,6 +87,20 @@ allay {
     }
 }
 
+// Per-module Trove deps on the `troveBundle` configuration Allay
+// created at plugin-apply from `library_id`. Version-less by design:
+// the trove-bom platform Allay adds to `troveBundle` (from
+// library.version) pins each module at 5.0.0+26.1 via its
+// <dependencyManagement> block. perLoader=true rewrites these to
+// me.roundaround:trove-fabric-{module} at resolution time.
+// Transitive closure (config → core, observables; config-gui → config,
+// gui, observables) flows from each module's published POM per Trove
+// SPEC §3.4.
+dependencies {
+    "troveBundle"("me.roundaround:trove-config-gui")
+    "troveBundle"("me.roundaround:trove-network")
+}
+
 sourceSets.main.get().java.srcDir(layout.projectDirectory.dir("../common/src/main/java"))
 sourceSets.main.get().resources.srcDir(layout.projectDirectory.dir("../common/src/main/resources"))
 

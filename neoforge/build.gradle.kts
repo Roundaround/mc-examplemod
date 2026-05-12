@@ -57,6 +57,14 @@ allay {
     }
 }
 
+// Same shape as fabric/'s troveBundle block — see that file's comments
+// for the contract. perLoader=true rewrites to
+// me.roundaround:trove-neoforge-{module} at resolution time.
+dependencies {
+    "troveBundle"("me.roundaround:trove-config-gui")
+    "troveBundle"("me.roundaround:trove-network")
+}
+
 sourceSets.main.get().java.srcDir(layout.projectDirectory.dir("../common/src/main/java"))
 sourceSets.main.get().resources.srcDir(layout.projectDirectory.dir("../common/src/main/resources"))
 
