@@ -7,27 +7,33 @@ plugins {
     id("me.roundaround.allay")
 }
 
+// Library identity comes from `library_id` in gradle.properties; Allay
+// reads it at plugin-apply and creates the `troveBundle` configuration.
+// Repository selection is the consumer's responsibility now that the
+// retired `library.local` flag is gone — this exclusiveContent block
+// restricts mavenLocal to me.roundaround:trove-* (so it doesn't shadow
+// other deps) and prevents other repos from serving those coords (so
+// the locally-published version always wins). Trove 5.0.0 must be
+// present in Maven Local for the bundle to resolve — see ../trove.
+repositories {
+    exclusiveContent {
+        forRepository { mavenLocal() }
+        filter { includeModuleByRegex("me\\.roundaround", "trove(-.+)?") }
+    }
+}
+
 allay {
-    // Library bundling (SPEC §5.4 / Phase 11). Requested module set
-    // {config-gui} closes transitively to {config-gui, config, gui,
-    // observables, core} via moduleDependencies; perLoader=true selects
-    // the per-loader artifact ID pattern (trove-fabric-{module}). Trove
-    // 5.0.0 must be present in Maven Local — see ../trove for the
-    // upstream build.
+    // Library bundling (SPEC §5.4 / Phase 11). `version` pins the
+    // me.roundaround:trove-bom:5.0.0+26.1 platform that Allay adds to
+    // `troveBundle`, so per-module deps (declared in the
+    // `dependencies { troveBundle(...) }` block at M3) resolve
+    // version-less through the BOM. `perLoader=true` turns on the
+    // dependency-substitution rule that rewrites
+    // me.roundaround:trove-{module} → me.roundaround:trove-fabric-{module}
+    // at resolution time (loader=fabric in gradle.properties).
     library {
-        coordinates.set("me.roundaround:trove")
         version.set("5.0.0")
-        local.set(true)
         perLoader.set(true)
-        modules.set(setOf("config-gui"))
-        moduleDependencies.set(mapOf(
-            "config-gui"  to setOf("config", "gui", "observables"),
-            "config"      to setOf("core", "observables"),
-            "core"        to emptySet(),
-            "gui"         to emptySet(),
-            "network"     to emptySet(),
-            "observables" to emptySet(),
-        ))
     }
 
     // Constants (SPEC §5.7) — emitted as `com.example.examplemod.generated.Constants`

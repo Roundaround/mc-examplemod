@@ -8,24 +8,20 @@ plugins {
     id("me.roundaround.allay")
 }
 
+// Same shape as fabric/ — see that file's comments for the contract.
+// perLoader=true rewrites me.roundaround:trove-{module} →
+// me.roundaround:trove-neoforge-{module} at resolution time.
+repositories {
+    exclusiveContent {
+        forRepository { mavenLocal() }
+        filter { includeModuleByRegex("me\\.roundaround", "trove(-.+)?") }
+    }
+}
+
 allay {
-    // Library bundling — same shape as fabric/. perLoader=true selects
-    // trove-neoforge-{module} per-loader artifact IDs. Trove must be
-    // published to Maven Local first.
     library {
-        coordinates.set("me.roundaround:trove")
         version.set("5.0.0")
-        local.set(true)
         perLoader.set(true)
-        modules.set(setOf("config-gui"))
-        moduleDependencies.set(mapOf(
-            "config-gui"  to setOf("config", "gui", "observables"),
-            "config"      to setOf("core", "observables"),
-            "core"        to emptySet(),
-            "gui"         to emptySet(),
-            "network"     to emptySet(),
-            "observables" to emptySet(),
-        ))
     }
 
     constants {
