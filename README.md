@@ -41,7 +41,13 @@ The first invocation pulls down ~100 MB of Mojang artifacts (game JAR, libraries
 
 - [x] **C1** — multi-loader scaffold (this commit).
 - [x] **C2** — every Allay DSL surface wired on each loader (variants, constants, annotations, modrinth, curseforge, release, prepareDevWorld). Common code carries 3 mixins + 1 injected interface; the four `@Entrypoint(MAIN/CLIENT/SERVER/PRE_LAUNCH)` lifecycle classes + `ModMenuIntegration` (`@Entrypoint(MOD_MENU)`) live under `fabric/src/` because the non-MAIN slots have no FML manifest analog. On NeoForge the `@Mod("examplemod")` class on `NeoForgeMod` is auto-recognized as the MAIN entrypoint (Allay folds every `@Mod`-annotated class FQN into the `main` bucket and validates that exactly one such class exists with a value matching `mod_id`), so `processAnnotations` reports `5 entrypoints, 3 mixins, 1 injected interfaces` on Fabric and `1 entrypoints, 3 mixins, 1 injected interfaces` on NeoForge (the count is the size of the `main` bucket — pre-`@Mod`-recognition this said `0 entrypoints`). Forge configures and Allay resolves its artifact cleanly (`net.minecraftforge:forge:26.1-62.0.9`, latest stable on https://files.minecraftforge.net/), but `:forge:compileJava` still fails for source-side reasons — see the "Forge bring-up" section below.
-- [x] **C3** — Trove bundled via `library { coordinates = "me.roundaround:trove"; perLoader = true; modules = setOf("config-gui") }` on fabric/ and neoforge/. ExampleModConfig (4 option types) + ExampleModConfigScreen + Fabric ModMenuIntegration in source. Verified against the four CONTINUATION.md C3 contracts: relocated namespace (244 classes Fabric / 203 NeoForge), merged lang (70 keys, zero unexpanded `${modId}`), rewritten mixin configs (consumer + Trove originals), library FMJs stripped.
+- [x] **C3** — Trove bundled via Allay's slim DSL on all three loaders, per the A1–A6 surface that shipped in `allay/main` 2026-05-12. The contract is now spread across three files per loader:
+  - `gradle.properties`: `library_id=me.roundaround:trove` — Allay reads this at plugin-apply and creates the `troveBundle` configuration.
+  - `build.gradle.kts` `allay { library { ... } }`: just `version.set("5.0.0")` + `perLoader.set(true)`. `version` pins the trove-bom platform Allay adds to `troveBundle` (so per-module deps resolve version-less); `perLoader=true` rewrites coords to `me.roundaround:trove-{loader}-{module}` at resolution time.
+  - `build.gradle.kts` top-level `dependencies { "troveBundle"("me.roundaround:trove-config-gui"); "troveBundle"("me.roundaround:trove-network") }`. Transitive closure (config → core, observables; config-gui → config, gui, observables) flows from each module's published POM per Trove SPEC §3.4.
+  - `build.gradle.kts` top-level `repositories { exclusiveContent { forRepository { mavenLocal() }; filter { includeModuleByRegex("me\\.roundaround", "trove(-.+)?") } } }` — repository selection moved to the consumer in A5, scoped to Trove coords so it doesn't shadow other deps.
+
+  ExampleModConfig (4 option types) + ExampleModConfigScreen + Fabric ModMenuIntegration in source. The four C3 bundling contracts were verified on Fabric (244 relocated classes) and NeoForge (203 relocated classes) under the predecessor DSL: relocated namespace, merged lang (70 keys, zero unexpanded `${modId}`), rewritten mixin configs (consumer + Trove originals), library FMJs stripped. Forge axis is symmetric in the kts surface but resolution fails today — gated on Trove's Forge-axis JARs (workspace TASKS.md P5) and the source-side Forge 26.1 bring-up (F1+F2, see "Forge bring-up" below). M5 (workspace TASKS.md) re-verifies the contracts under the new DSL across all three loaders.
 - [~] **C4** — partial. The OpenGL-required `runClient` launches are maintainer-only smoke tests (this scaffold can't run them from CI / a headless inspection session), but the surrounding task wiring is fully validated:
   - **`:fabric:variantJars`** produces `examplemod-0.1.0+26.1-{ALPHA,BETA}.jar` under `build/variants/`. `javap` on the extracted `Constants.class` from each variant confirms `ACTIVE_VARIANT` initializer rewritten to the matching enum case (`Variant.BASE` / `Variant.ALPHA` / `Variant.BETA`).
   - **`:fabric:updateInterfaceInjections`** scans 19 source files, resolves `Mountable -> [GameEntity]`, and writes `custom.loom:injected_interfaces` into the source `fabric.mod.json`.
@@ -88,14 +94,18 @@ it then fails for these source-side reasons:
    — all gone in 26.1. The replacement shape is almost certainly a
    near-mirror of `NeoForgeMod.java` / `NeoForgeBlocks.java`, but
    verifying the exact 26.1 package layout is its own piece of work.
-2. **Trove isn't bundled on the Forge subproject.** `fabric/build.gradle.kts`
-   and `neoforge/build.gradle.kts` both apply
-   `library { coordinates = "me.roundaround:trove"; perLoader = true; modules = setOf("config-gui") }`,
-   but `forge/build.gradle.kts` doesn't. `common/`'s `ExampleModConfig` /
-   `ExampleModConfigScreen` import `me.roundaround.trove.*` symbols, so
-   on the Forge classpath they resolve to nothing. Adding the same
-   `library { … }` block on Forge is the trivially symmetric fix once
-   Trove publishes a Forge variant.
+2. **Trove's Forge-axis JARs don't exist yet.** The kts surface on
+   `forge/build.gradle.kts` is already symmetric with `fabric/` and
+   `neoforge/` (workspace TASKS.md M2 + M3 added `library_id` in
+   `gradle.properties`, the slim `library { version; perLoader }` block,
+   the consumer-managed `mavenLocal()` repo, and the
+   `troveBundle(trove-config-gui, trove-network)` deps). But
+   `me.roundaround:trove-forge-{module}` artifacts don't exist in any
+   Maven repo today — the Trove Forge-axis port is the remaining v1
+   implementation work, broken out as P5.1–P5.5 in the workspace
+   TASKS.md. Once Trove publishes those six JARs, `:forge:build`
+   resolves `troveBundle` and `common/`'s `me.roundaround.trove.*`
+   imports compile.
 
 The order to actually unblock Forge end-to-end is roughly: (1) → (2) →
 re-run `:forge:processAnnotations` (already passes its scanner contract
