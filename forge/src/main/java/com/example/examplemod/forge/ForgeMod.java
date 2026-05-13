@@ -1,30 +1,41 @@
 package com.example.examplemod.forge;
 
 import com.example.examplemod.forge.content.ForgeBlocks;
-import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
-// Forge entry point. PLACEHOLDER — does not compile against Forge 26.1
-// (latest 26.1-62.0.9). The imports below reference Forge's pre-26.1
-// API (`net.minecraftforge.eventbus.api.IEventBus`,
-// `FMLJavaModLoadingContext.get().getModEventBus()`); 26.1 dropped both
-// in favor of the same `(IEventBus modBus, ModContainer container)`
-// constructor shape NeoForge uses — this class needs a rewrite as a
-// near-mirror of NeoForgeMod, against the actual 26.1 packages. See
-// the "Forge bring-up" section in examplemod/README.md for the full
-// inventory.
+// Forge 26.1+ entry point. Discovered by FML via META-INF/mods.toml; the
+// constructor runs at mod load.
 //
-// Allay's @Mod-as-MAIN auto-recognition will treat the rewritten class
-// the same way it treats NeoForgeMod: the bytecode scanner reads the
-// annotation via the Forge-specific net.minecraftforge.fml.common.Mod
-// descriptor, folds the class FQN into the `main` entrypoint bucket,
-// and the TOML patcher validates the value matches mod_id at build
-// time. (None of that runs while compileJava fails, of course.)
+// Constructor shape per FMLModContainer.constructMod in javafmllanguage
+// 26.1-62.0.9: the loader resolves either `(FMLJavaModLoadingContext)`
+// or `()`. This is the major shape difference from NeoForge — Forge did
+// NOT converge on NeoForge's `(IEventBus, ModContainer)` two-arg form;
+// instead, the mod's bus group is reached through the context object via
+// `context.getModBusGroup()` and event subscription happens through the
+// per-event-type static `BUS` fields (or `Event.getBus(busGroup)` for
+// events scoped to the mod bus, like FMLClientSetupEvent).
+//
+// Allay's bytecode scanner picks up the @Mod annotation at build time and
+// folds the class FQN into the `main` entrypoint reporting (same as the
+// NeoForge @Mod handling). The TOML manifest patcher validates that
+// exactly one @Mod class exists with value matching the configured mod_id
+// ("examplemod" here).
 @Mod("examplemod")
 public final class ForgeMod {
-    public ForgeMod() {
-        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
-        ForgeBlocks.register(modBus);
+    public ForgeMod(FMLJavaModLoadingContext context) {
+        // DeferredRegister.register(BusGroup) listens to RegisterEvent on
+        // the mod bus group, dispatching the registered suppliers when
+        // FML fires it during mod load. Same pattern as NeoForge, just
+        // BusGroup-keyed instead of IEventBus-keyed.
+        ForgeBlocks.register(context.getModBusGroup());
+
+        // Subscribing FMLClientSetupEvent on the mod bus is the typical
+        // "client-side ready" hook; the body is empty because the
+        // scaffold has no client setup work — it just demonstrates wiring.
+        FMLClientSetupEvent.getBus(context.getModBusGroup())
+                .addListener(event -> {
+                });
     }
 }
