@@ -30,10 +30,6 @@ allay {
         put("DEBUG_NAMESPACE", "examplemod")
     }
 
-    variants {
-        create("ALPHA", "BETA")
-    }
-
     annotations {
         entrypoints { setEnabled(true) }
         mixins { setEnabled(true) }

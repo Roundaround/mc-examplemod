@@ -44,13 +44,6 @@ allay {
         put("DEBUG_NAMESPACE", "examplemod")
     }
 
-    // Variants (SPEC §5.10). BASE + ALPHA + BETA pairs; VariantJarsTask
-    // rewrites Constants.ACTIVE_VARIANT at JAR-assembly time so the per-
-    // variant JARs each ship with the right enum case.
-    variants {
-        create("ALPHA", "BETA")
-    }
-
     // Annotation processing (SPEC §5.6). All three on by default; calling
     // setEnabled(true) explicitly here so the toggle path is exercised.
     annotations {
