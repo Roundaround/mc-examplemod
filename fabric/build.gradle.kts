@@ -1,5 +1,8 @@
-// Fabric loader subproject for examplemod. CONTINUATION.md C2 wires the full
-// Allay DSL surface here; C3 will add the library{} block to bundle Trove.
+// Fabric loader subproject for examplemod. Most Allay DSL inherits from
+// the umbrella's `allay {}` block at ../build.gradle.kts (AL-001 DSL
+// hoist) — only loader-specific overrides and non-managed sub-blocks
+// (constants Map, annotations booleans, modrinth dependencies Set) live
+// here.
 
 import me.roundaround.allay.devworld.PrepareDevWorldTask
 
@@ -7,15 +10,12 @@ plugins {
     id("me.roundaround.allay")
 }
 
-// Library identity comes from `library_id` in the ROOT gradle.properties
-// (hoisted in AL-001 — shared across every loader subproject). Allay
-// reads it at plugin-apply and creates the `troveBundle` configuration.
 // Repository selection is the consumer's responsibility now that the
-// retired `library.local` flag is gone — this exclusiveContent block
-// restricts mavenLocal to me.roundaround:trove-* (so it doesn't shadow
-// other deps) and prevents other repos from serving those coords (so
-// the locally-published version always wins). Trove 5.0.0 must be
-// present in Maven Local for the bundle to resolve — see ../trove.
+// retired `library.local` flag is gone — exclusiveContent restricts
+// mavenLocal to me.roundaround:trove-* (so it doesn't shadow other
+// deps) and prevents other repos from serving those coords (so the
+// locally-published version always wins). Trove 5.0.0 must be present
+// in Maven Local for the bundle to resolve — see ../trove.
 repositories {
     exclusiveContent {
         forRepository { mavenLocal() }
@@ -24,72 +24,48 @@ repositories {
 }
 
 allay {
-    // Library bundling (SPEC §5.4 / Phase 11). `version` pins the
-    // me.roundaround:trove-bom:5.0.0+26.1 platform that Allay adds to
-    // `troveBundle`, so per-module deps (declared in the
-    // `dependencies { troveBundle(...) }` block at M3) resolve
-    // version-less through the BOM. `perLoader=true` turns on the
-    // dependency-substitution rule that rewrites
-    // me.roundaround:trove-{module} → me.roundaround:trove-fabric-{module}
-    // at resolution time (loader=fabric in gradle.properties).
-    library {
-        version.set("5.0.0")
-        perLoader.set(true)
-    }
-
-    // Constants (SPEC §5.7) — emitted as `com.example.examplemod.generated.Constants`
-    // alongside the always-included GROUP_ID / MOD_ID / VERSION fields.
+    // Constants (SPEC §5.7) — emitted as
+    // `com.example.examplemod.generated.Constants` alongside the always-
+    // included GROUP_ID / MOD_ID / VERSION fields. Non-managed Map →
+    // re-declared per loader (the umbrella's constants block isn't
+    // inherited under AL-001 phase 1).
     constants {
         put("MAX_ENTITIES", 256)
         put("FEATURE_FLAG", true)
         put("DEBUG_NAMESPACE", "examplemod")
     }
 
-    // Annotation processing (SPEC §5.6). All three on by default; calling
-    // setEnabled(true) explicitly here so the toggle path is exercised.
+    // Annotation processing (SPEC §5.6). All three on by default;
+    // calling setEnabled(true) explicitly so the toggle path is
+    // exercised. Non-managed booleans → re-declared per loader.
     annotations {
         entrypoints { setEnabled(true) }
         mixins { setEnabled(true) }
         injectedInterfaces { setEnabled(true) }
     }
 
-    // Modrinth (SPEC §5.14). projectId is a placeholder slug — real publishing
-    // requires `modrinth_token` in gradle.properties.
     modrinth {
-        projectId.set("examplemod")
+        // Fabric-specific Modrinth deps. modrinth.projectId is inherited
+        // from the umbrella; only the per-loader dependency set lives
+        // here. NeoForge/Forge consumers don't need fabric-api — the
+        // loader ships its own platform API — and they don't ship
+        // ModMenu, so this block is Fabric-only.
         dependencies {
             required("fabric-api")
             optional("modmenu")
         }
-    }
-
-    // CurseForge (SPEC §5.14). projectId left UNSET → silent skip per SPEC
-    // §5.14; uncomment when a real CF project ID is in hand.
-    curseforge {
-        // projectId.set(0)
-        // dependencies {
-        //     required(306612)  // fabric-api numeric project ID
-        // }
-    }
-
-    // Release metadata (SPEC §4.8). Description / changelog files referenced
-    // here drive Modrinth / CurseForge page rendering at publishMod time.
-    release {
-        versionType.set("beta")
-        descriptionFile.set(rootProject.file("README.md"))
-        sourcesJar.set(true)
     }
 }
 
 // Per-module Trove deps on the `troveBundle` configuration Allay
 // created at plugin-apply from `library_id`. Version-less by design:
 // the trove-bom platform Allay adds to `troveBundle` (from
-// library.version) pins each module at 5.0.0+26.1 via its
-// <dependencyManagement> block. perLoader=true rewrites these to
-// me.roundaround:trove-fabric-{module} at resolution time.
-// Transitive closure (config → core, observables; config-gui → config,
-// gui, observables) flows from each module's published POM per Trove
-// SPEC §3.4.
+// library.version inherited from the umbrella) pins each module at
+// 5.0.0+26.1 via its <dependencyManagement> block. perLoader=true
+// (also inherited) rewrites these to me.roundaround:trove-fabric-{module}
+// at resolution time. Transitive closure (config → core, observables;
+// config-gui → config, gui, observables) flows from each module's
+// published POM per Trove SPEC §3.4.
 dependencies {
     "troveBundle"("me.roundaround:trove-config-gui")
     "troveBundle"("me.roundaround:trove-network")
@@ -98,9 +74,9 @@ dependencies {
 sourceSets.main.get().java.srcDir(layout.projectDirectory.dir("../common/src/main/java"))
 sourceSets.main.get().resources.srcDir(layout.projectDirectory.dir("../common/src/main/resources"))
 
-// PrepareDevWorld customization (SPEC §5.11). Demonstrates the no-DSL property
-// override path — `tasks.named<PrepareDevWorldTask>("prepareDevWorld") { ... }`
-// is the documented surface. Override one default to prove the wiring.
+// PrepareDevWorld customization (SPEC §5.11). Demonstrates the no-DSL
+// property override path — `tasks.named<PrepareDevWorldTask>(...) { ... }`
+// is the documented surface.
 tasks.named<PrepareDevWorldTask>("prepareDevWorld") {
     optionsTxtSoundMusic.set(0.25)
 }

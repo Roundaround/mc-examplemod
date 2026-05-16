@@ -1,0 +1,72 @@
+// Umbrella project for examplemod (AL-001 DSL hoist). Applies the Allay
+// plugin so the shared `allay { ... }` block below registers on the root
+// `AllayExtension`, then Allay's umbrella-mode detection short-circuits
+// past the compile/run/publish configurator chain (the root has no
+// `loader_version` and has three Gradle subprojects — see Allay's
+// AllayPlugin#isUmbrellaProject).
+//
+// Each loader subproject's plugin-apply wires its `AllayExtension` to
+// inherit every managed Property's value from this root extension via
+// `Property.convention(parentProvider)`. The result: keys whose values
+// are identical across fabric/, neoforge/, forge/ live once here, and
+// per-loader build.gradle.kts only carries genuine loader-specific
+// overrides.
+//
+// What inherits today (AL-001 phase 1):
+//   library.{version, perLoader}
+//   modrinth.projectId
+//   curseforge.projectId
+//   release.{descriptionFile, changelogFile, versionType, gameVersions,
+//            loaders, sourcesJar}
+//
+// What does NOT inherit yet (still re-declared per loader):
+//   constants.put(...)             — ConstantsExtension is a non-managed Map
+//   annotations.{entrypoints,…}    — AnnotationsExtension uses plain booleans
+//   modrinth.dependencies.{required, optional, …}
+//   curseforge.dependencies.{required, …}
+//
+// Promoting those to managed types so they inherit too is the next phase
+// of AL-001.
+
+plugins {
+    id("me.roundaround.allay")
+}
+
+allay {
+    // Library bundling (SPEC §5.4 / Phase 11). `version` pins the
+    // me.roundaround:trove-bom:5.0.0+26.1 platform Allay adds to
+    // `troveBundle`, so per-module deps (declared on each loader's
+    // troveBundle configuration below) resolve version-less through
+    // the BOM. `perLoader=true` turns on the dep-substitution rule
+    // that rewrites me.roundaround:trove-{module} →
+    // me.roundaround:trove-{loader}-{module} at resolution time.
+    library {
+        version.set("5.0.0")
+        perLoader.set(true)
+    }
+
+    // Modrinth (SPEC §5.14). projectId is a placeholder slug — real
+    // publishing requires `modrinth_token` in gradle.properties. Per-
+    // loader `dependencies { ... }` (Fabric needs fabric-api) live in
+    // each loader's own build.gradle.kts because the dependency set
+    // is non-managed plain state and doesn't inherit (yet).
+    modrinth {
+        projectId.set("examplemod")
+    }
+
+    // CurseForge (SPEC §5.14). projectId left UNSET → silent skip per
+    // SPEC §5.14; uncomment when a real CF project ID is in hand.
+    curseforge {
+        // projectId.set(0)
+    }
+
+    // Release metadata (SPEC §4.8). Description / changelog files
+    // referenced here drive Modrinth / CurseForge page rendering at
+    // publishMod time. All six release fields are managed Properties,
+    // so the umbrella's values flow into every loader subproject.
+    release {
+        versionType.set("beta")
+        descriptionFile.set(file("README.md"))
+        sourcesJar.set(true)
+    }
+}

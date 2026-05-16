@@ -12,13 +12,20 @@ This project's purpose is the maintainer-only `runClient` smoke and the visual e
 ```
 examplemod/
   settings.gradle.kts        # registers fabric, neoforge, forge subprojects
+  build.gradle.kts           # umbrella allay {} block (AL-001 DSL hoist) — shared
+                             #   library.{version, perLoader}, modrinth.projectId,
+                             #   release.{versionType, descriptionFile, sourcesJar}
+                             #   flow into every loader subproject via Property
+                             #   convention inheritance
   gradle.properties          # shared identity hoisted in AL-001: group_id, mod_id, mod_version,
                              #   minecraft_version, library_id — visible to every loader subproject
                              #   via AllayProperties' subproject→root fallback
   common/                    # loader-agnostic source, src-merged into each loader project
     src/main/{java,resources}/
   fabric/
-    build.gradle.kts         # applies me.roundaround.allay
+    build.gradle.kts         # applies me.roundaround.allay; carries loader-specific or
+                             #   non-managed DSL (constants Map, annotations booleans,
+                             #   modrinth.dependencies); managed DSL inherited from root
     gradle.properties        # loader=fabric, loader_version + loader-specific add-ons
                              #   (fabric_version, mod_menu_version)
     src/main/java/com/example/examplemod/fabric/...
@@ -46,7 +53,7 @@ The first invocation pulls down ~100 MB of Mojang artifacts (game JAR, libraries
 - [x] **C2** — every Allay DSL surface wired on each loader (variants, constants, annotations, modrinth, curseforge, release, prepareDevWorld). Common code carries 3 mixins + 1 injected interface; the four `@Entrypoint(MAIN/CLIENT/SERVER/PRE_LAUNCH)` lifecycle classes + `ModMenuIntegration` (`@Entrypoint(MOD_MENU)`) live under `fabric/src/` because the non-MAIN slots have no FML manifest analog. On NeoForge the `@Mod("examplemod")` class on `NeoForgeMod` is auto-recognized as the MAIN entrypoint (Allay folds every `@Mod`-annotated class FQN into the `main` bucket and validates that exactly one such class exists with a value matching `mod_id`), so `processAnnotations` reports `5 entrypoints, 3 mixins, 1 injected interfaces` on Fabric and `1 entrypoints, 3 mixins, 1 injected interfaces` on NeoForge (the count is the size of the `main` bucket — pre-`@Mod`-recognition this said `0 entrypoints`). Forge configures and Allay resolves its artifact cleanly (`net.minecraftforge:forge:26.1-62.0.9`, latest stable on https://files.minecraftforge.net/), but `:forge:compileJava` still fails for source-side reasons — see the "Forge bring-up" section below.
 - [x] **C3** — Trove bundled via Allay's slim DSL on all three loaders, per the A1–A6 surface that shipped in `allay/main` 2026-05-12. The contract is now spread across three files per loader:
   - Root `gradle.properties` (hoisted in AL-001): `library_id=me.roundaround:trove` — Allay reads this at plugin-apply and creates the `troveBundle` configuration. Every loader subproject sees the value via AllayProperties' subproject→root fallback, so the key lives in one place instead of three.
-  - `build.gradle.kts` `allay { library { ... } }`: just `version.set("5.0.0")` + `perLoader.set(true)`. `version` pins the trove-bom platform Allay adds to `troveBundle` (so per-module deps resolve version-less); `perLoader=true` rewrites coords to `me.roundaround:trove-{loader}-{module}` at resolution time.
+  - Root `build.gradle.kts` `allay { library { ... } }` (hoisted in AL-001 DSL phase): `version.set("5.0.0")` + `perLoader.set(true)` declared once on the umbrella. Each loader subproject's `AllayExtension` inherits both Properties via `Property.convention(parentProvider)` at plugin-apply, so neither per-loader build file re-declares them.
   - `build.gradle.kts` top-level `dependencies { "troveBundle"("me.roundaround:trove-config-gui"); "troveBundle"("me.roundaround:trove-network") }`. Transitive closure (config → core, observables; config-gui → config, gui, observables) flows from each module's published POM per Trove SPEC §3.4.
   - `build.gradle.kts` top-level `repositories { exclusiveContent { forRepository { mavenLocal() }; filter { includeModuleByRegex("me\\.roundaround", "trove(-.+)?") } } }` — repository selection moved to the consumer in A5, scoped to Trove coords so it doesn't shadow other deps.
 
