@@ -7,7 +7,8 @@ plugins {
     id("me.roundaround.allay")
 }
 
-// Library identity comes from `library_id` in gradle.properties; Allay
+// Library identity comes from `library_id` in the ROOT gradle.properties
+// (hoisted in AL-001 — shared across every loader subproject). Allay
 // reads it at plugin-apply and creates the `troveBundle` configuration.
 // Repository selection is the consumer's responsibility now that the
 // retired `library.local` flag is gone — this exclusiveContent block
