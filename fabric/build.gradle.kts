@@ -1,11 +1,12 @@
 // Fabric loader subproject for examplemod. Most Allay DSL inherits from
 // the umbrella's `allay {}` block at ../build.gradle.kts (AL-001 DSL
 // hoist) — only loader-specific overrides live here. The annotations
-// toggles inherit from the umbrella under AL-036, and modrinth/
-// curseforge dependency sets inherit additively under the AL-036
-// follow-on (umbrella's `required(...)` + loader's `required(...)`
-// merge naturally). The remaining non-inheriting block is `constants`
-// (per-loader Map), pending AL-035's shared-common-source-dir redesign.
+// toggles inherit from the umbrella under AL-036, modrinth/curseforge
+// dependency sets inherit additively under the AL-036 follow-on, and
+// constants now flows in via a shared generated source dir (AL-035:
+// the umbrella writes a single `Constants.java` that this subproject's
+// main source set picks up automatically; a per-loader `constants { … }`
+// block here would generate an additional `FabricConstants.java`).
 
 import me.roundaround.allay.devworld.PrepareDevWorldTask
 
@@ -27,17 +28,6 @@ repositories {
 }
 
 allay {
-    // Constants (SPEC §5.7) — emitted as
-    // `com.example.examplemod.generated.Constants` alongside the always-
-    // included GROUP_ID / MOD_ID / VERSION fields. Non-managed Map →
-    // re-declared per loader (the umbrella's constants block isn't
-    // inherited under AL-001 phase 1).
-    constants {
-        put("MAX_ENTITIES", 256)
-        put("FEATURE_FLAG", true)
-        put("DEBUG_NAMESPACE", "examplemod")
-    }
-
     modrinth {
         // Fabric-specific Modrinth deps. modrinth.projectId is inherited
         // from the umbrella; the umbrella has no `dependencies { ... }`

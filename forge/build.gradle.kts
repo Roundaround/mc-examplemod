@@ -1,6 +1,9 @@
 // Forge loader subproject for examplemod. Allay DSL surface inherits
 // from the umbrella's `allay {}` block at ../build.gradle.kts (AL-001
-// DSL hoist) — see fabric/build.gradle.kts for the contract.
+// DSL hoist) — see fabric/build.gradle.kts for the contract. Constants
+// flow in via the umbrella's shared `constants-common` generated source
+// dir (AL-035) — no per-loader `constants { … }` block needed unless a
+// Forge-specific override is wanted.
 
 import me.roundaround.allay.devworld.PrepareDevWorldTask
 
@@ -21,17 +24,9 @@ repositories {
     }
 }
 
-allay {
-    // Non-managed DSL — re-declared per loader. ConstantsExtension stays
-    // per-loader until AL-035 redesigns it around a shared common source
-    // dir; annotations { } now inherits from the umbrella under AL-036
-    // and no longer needs re-declaring here.
-    constants {
-        put("MAX_ENTITIES", 256)
-        put("FEATURE_FLAG", true)
-        put("DEBUG_NAMESPACE", "examplemod")
-    }
-}
+// No allay {} block needed on this subproject — every value flows from
+// the umbrella's allay {} at ../build.gradle.kts (including the shared
+// `constants { … }` block under AL-035).
 
 dependencies {
     "troveBundle"("me.roundaround:trove-config-gui")

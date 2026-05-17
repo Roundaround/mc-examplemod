@@ -12,7 +12,7 @@
 // per-loader build.gradle.kts only carries genuine loader-specific
 // overrides.
 //
-// What inherits today (AL-001 phase 1 + AL-036 + AL-036 follow-on):
+// What inherits today:
 //   library.{version, perLoader}
 //   annotations.{enabled, entrypoints.enabled, mixins.enabled,
 //                injectedInterfaces.enabled}             (AL-036, 2026-05-17)
@@ -21,17 +21,21 @@
 //   curseforge.{projectId, dependencies.{required, …}}    (AL-036 follow-on, 2026-05-17)
 //   release.{descriptionFile, changelogFile, versionType, gameVersions,
 //            loaders, sourcesJar}
+//   constants — umbrella's `Constants.java` is written into a shared
+//               `{umbrellaBuildDir}/generated/sources/java/constants-common/`
+//               dir; each loader subproject's main source set adds that
+//               dir as a srcDir so the file is compiled into every
+//               loader output (AL-035, 2026-05-17). Per-loader subprojects
+//               can still declare their own `constants { … }` block for
+//               loader-specific values — they write `{Loader}Constants.java`
+//               (FabricConstants, NeoForgeConstants, ForgeConstants) into
+//               their own per-subproject generated dir.
 //
 // Dependency-set inheritance is *additive*: umbrella's
 // `required("fabric-api")` and a loader's `required("modmenu")` merge
 // to `[fabric-api, modmenu]` rather than the loader's value
 // replacing the umbrella's. See SPEC §4.0 for the addAll-vs-convention
 // implementation note.
-//
-// What does NOT inherit yet (still re-declared per loader):
-//   constants.put(...)  — ConstantsExtension is a non-managed Map;
-//                         AL-035 will redesign to a shared common
-//                         source dir rather than promote-and-inherit
 
 plugins {
     id("me.roundaround.allay")
@@ -76,5 +80,20 @@ allay {
         versionType.set("beta")
         descriptionFile.set(file("README.md"))
         sourcesJar.set(true)
+    }
+
+    // Constants (SPEC §4.2 / §5.7 — AL-035). The umbrella's
+    // generateConstants writes a single `Constants` class with these
+    // shared fields into `{umbrellaBuildDir}/generated/sources/java/
+    // constants-common/`; each loader subproject's main source set
+    // pulls that dir in via srcDir so the file is compiled into every
+    // loader output. The umbrella class omits LOADER / LOADER_VERSION
+    // (loader-agnostic by construction); per-loader subprojects with
+    // their own `constants { … }` block emit `{Loader}Constants`
+    // alongside, with LOADER / LOADER_VERSION included.
+    constants {
+        put("MAX_ENTITIES", 256)
+        put("FEATURE_FLAG", true)
+        put("DEBUG_NAMESPACE", "examplemod")
     }
 }
