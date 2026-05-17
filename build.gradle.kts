@@ -13,6 +13,7 @@
 // overrides.
 //
 // What inherits today:
+//   description / authors / repository                    (AL-001 follow-on, 2026-05-17)
 //   library.{version, perLoader}
 //   annotations.{enabled, entrypoints.enabled, mixins.enabled,
 //                injectedInterfaces.enabled}             (AL-036, 2026-05-17)
@@ -42,6 +43,24 @@ plugins {
 }
 
 allay {
+    // Identity-level mod metadata (AL-001 follow-on, 2026-05-17). The
+    // patcher writes these into the loader's manifest at populate time:
+    //   description → fabric.mod.json `description` /
+    //                 NeoForge & Forge [[mods]].description
+    //   authors     → fabric.mod.json `authors` (JSON array) /
+    //                 NeoForge & Forge [[mods]].authors (comma-joined
+    //                 string — those schemas store it as one string,
+    //                 not an array)
+    //   repository  → fabric.mod.json `contact.sources` /
+    //                 NeoForge & Forge [[mods]].sourceURL
+    // An authored manifest field always wins over the DSL value, so a
+    // consumer who needs Fabric's richer [{name, contact}] author shape
+    // can author authors in fabric.mod.json and leave authors here as
+    // a fallback for the TOML loaders.
+    description.set("Every-Allay-feature multi-loader integration example.")
+    authors.set(listOf("Roundaround"))
+    repository.set("https://github.com/Roundaround/examplemod")
+
     // Library bundling (SPEC §5.4 / Phase 11). `version` pins the
     // me.roundaround:trove-bom:5.0.0+26.1 platform Allay adds to
     // `troveBundle`, so per-module deps (declared on each loader's
