@@ -1,9 +1,11 @@
 // Fabric loader subproject for examplemod. Most Allay DSL inherits from
 // the umbrella's `allay {}` block at ../build.gradle.kts (AL-001 DSL
-// hoist) — only loader-specific overrides and non-managed sub-blocks
-// (constants Map, modrinth.dependencies Set) live here. The annotations
-// toggles inherit from the umbrella under AL-036 (`Property<Boolean>` +
-// `inheritFrom`), so they don't need re-declaring here.
+// hoist) — only loader-specific overrides live here. The annotations
+// toggles inherit from the umbrella under AL-036, and modrinth/
+// curseforge dependency sets inherit additively under the AL-036
+// follow-on (umbrella's `required(...)` + loader's `required(...)`
+// merge naturally). The remaining non-inheriting block is `constants`
+// (per-loader Map), pending AL-035's shared-common-source-dir redesign.
 
 import me.roundaround.allay.devworld.PrepareDevWorldTask
 
@@ -38,10 +40,12 @@ allay {
 
     modrinth {
         // Fabric-specific Modrinth deps. modrinth.projectId is inherited
-        // from the umbrella; only the per-loader dependency set lives
-        // here. NeoForge/Forge consumers don't need fabric-api — the
-        // loader ships its own platform API — and they don't ship
-        // ModMenu, so this block is Fabric-only.
+        // from the umbrella; the umbrella has no `dependencies { ... }`
+        // block today, so these are not augmenting an inherited set —
+        // but if it did, this `required(...)` call would *append* to
+        // the umbrella's contributions per the additive inheritance
+        // semantics. NeoForge/Forge consumers don't need fabric-api
+        // and don't ship ModMenu, so this block stays Fabric-only.
         dependencies {
             required("fabric-api")
             optional("modmenu")

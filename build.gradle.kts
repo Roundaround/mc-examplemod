@@ -12,21 +12,26 @@
 // per-loader build.gradle.kts only carries genuine loader-specific
 // overrides.
 //
-// What inherits today (AL-001 phase 1 + AL-036):
+// What inherits today (AL-001 phase 1 + AL-036 + AL-036 follow-on):
 //   library.{version, perLoader}
 //   annotations.{enabled, entrypoints.enabled, mixins.enabled,
-//                injectedInterfaces.enabled}    (AL-036, 2026-05-17)
-//   modrinth.projectId
-//   curseforge.projectId
+//                injectedInterfaces.enabled}             (AL-036, 2026-05-17)
+//   modrinth.{projectId, dependencies.{required,
+//             optional, incompatible, embedded}}          (AL-036 follow-on, 2026-05-17)
+//   curseforge.{projectId, dependencies.{required, …}}    (AL-036 follow-on, 2026-05-17)
 //   release.{descriptionFile, changelogFile, versionType, gameVersions,
 //            loaders, sourcesJar}
 //
+// Dependency-set inheritance is *additive*: umbrella's
+// `required("fabric-api")` and a loader's `required("modmenu")` merge
+// to `[fabric-api, modmenu]` rather than the loader's value
+// replacing the umbrella's. See SPEC §4.0 for the addAll-vs-convention
+// implementation note.
+//
 // What does NOT inherit yet (still re-declared per loader):
-//   constants.put(...)             — ConstantsExtension is a non-managed Map;
-//                                    AL-035 will redesign to a shared common
-//                                    source dir rather than promote-and-inherit
-//   modrinth.dependencies.{required, optional, …}    — Set, AL-036 follow-on
-//   curseforge.dependencies.{required, …}            — Set, AL-036 follow-on
+//   constants.put(...)  — ConstantsExtension is a non-managed Map;
+//                         AL-035 will redesign to a shared common
+//                         source dir rather than promote-and-inherit
 
 plugins {
     id("me.roundaround.allay")
@@ -46,10 +51,13 @@ allay {
     }
 
     // Modrinth (SPEC §5.14). projectId is a placeholder slug — real
-    // publishing requires `modrinth_token` in gradle.properties. Per-
-    // loader `dependencies { ... }` (Fabric needs fabric-api) live in
-    // each loader's own build.gradle.kts because the dependency set
-    // is non-managed plain state and doesn't inherit (yet).
+    // publishing requires `modrinth_token` in gradle.properties. The
+    // dependency sets now inherit additively (AL-036 follow-on:
+    // `SetProperty.addAll` capture), so the umbrella can declare deps
+    // shared across all three loaders and per-loader subprojects can
+    // augment them. examplemod's only Modrinth dep — fabric-api — is
+    // Fabric-specific, so it stays in fabric/build.gradle.kts rather
+    // than the umbrella; nothing to hoist here yet.
     modrinth {
         projectId.set("examplemod")
     }
