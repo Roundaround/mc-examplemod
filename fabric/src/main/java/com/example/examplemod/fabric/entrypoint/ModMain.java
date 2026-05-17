@@ -1,6 +1,7 @@
 package com.example.examplemod.fabric.entrypoint;
 
 import com.example.examplemod.fabric.content.FabricBlocks;
+import com.example.examplemod.platform.PlatformBanner;
 import me.roundaround.allay.api.Entrypoint;
 import net.fabricmc.api.ModInitializer;
 
@@ -20,6 +21,11 @@ import net.fabricmc.api.ModInitializer;
 public final class ModMain implements ModInitializer {
     @Override
     public void onInitialize() {
+        // EX-002: SPI dispatch happens inside common-side PlatformBanner.
+        // The active loader's META-INF/services entry routes to the right
+        // IPlatformHelper impl with no loader-specific symbol on the
+        // common side and no per-loader gate in the call path.
+        PlatformBanner.logActivePlatform();
         FabricBlocks.register();
     }
 }

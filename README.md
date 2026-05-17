@@ -83,6 +83,63 @@ Block resources (blockstate, models, lang entry) live in `common/src/main/resour
 remains pending end-to-end verification — `runClient` may need ad-hoc debugging
 when first wired.
 
+## Per-loader runtime dispatch: Java SPI / `ServiceLoader`
+
+Sibling pattern to the per-loader registry above, for the case where common
+code needs to *call into* loader-specific code (rather than emit shared
+registry data). The shape is:
+
+| Piece | Lives in | Role |
+|---|---|---|
+| `IPlatformHelper` | `common/.../platform/services/` | Interface that names what common code wants the loader to do. |
+| `Services` | `common/.../platform/` | Tiny lookup helper around `ServiceLoader.load(...).findFirst().orElseThrow(...)`. |
+| `{Fabric,NeoForge,Forge}PlatformHelper` | `{loader}/.../platform/` | One impl per loader subproject. |
+| `META-INF/services/com.example.examplemod.platform.services.IPlatformHelper` | `{loader}/src/main/resources/` | Tells the JDK which class to instantiate. One file per loader subproject, naming that loader's impl. |
+| Call site | `common/.../platform/PlatformBanner.java` (called from each loader's MAIN entrypoint) | `Services.load(IPlatformHelper.class).getPlatformName()` — no per-loader branch, no `if (FabricLoader.isInstalled())`. |
+
+The JDK's `ServiceLoader` scans the active classpath for `META-INF/services/<fqn>`
+files, instantiates the class each names via its public no-arg constructor, and
+returns the result. Each loader subproject ships exactly one impl; when `runClient`
+launches under that loader, only that loader's JAR + its services entry is on the
+classpath, so the lookup resolves loader-correctly with no further coordination.
+
+What this buys over the shared-source-only path: the shared-source path covers
+"common code that compiles against vanilla MC only" (the existing `ExampleModIds`
+constants, the `Mountable` injected interface, the three mixin classes, the
+config + config-screen scaffolding). The moment common code needs to talk to a
+loader-specific API surface — `FabricLoader.getInstance()`,
+`net.neoforged.bus.api.IEventBus`, `net.minecraftforge.eventbus.api.bus.BusGroup` —
+the common module can't `import` any of them without breaking the build for the
+other two loaders. SPI dispatch carries the loader-specific symbol *inside* the
+loader-subproject impl, leaving common code with a vanilla-MC-only API surface
+(`String getPlatformName()` here, but in real mods typically methods returning
+loader-neutral types like `Path`, `Component`, `Identifier`, or wrapped event-bus
+references).
+
+This is a stock JDK feature, **not an Allay feature** — Allay does not need to do
+anything special for it to work. The `META-INF/services/<fqn>` file is part of the
+loader subproject's resources, processed by stock Gradle, ends up in the assembled
+JAR via the same `processResources` pipeline the FMJ / TOML manifests use.
+Verifiable via `jar tf` on the assembled JARs:
+
+```sh
+unzip -p fabric/build/libs/examplemod-0.1.0+26.1.jar \
+  META-INF/services/com.example.examplemod.platform.services.IPlatformHelper
+# -> com.example.examplemod.fabric.platform.FabricPlatformHelper
+
+unzip -p neoforge/build/libs/examplemod-0.1.0+26.1.jar \
+  META-INF/services/com.example.examplemod.platform.services.IPlatformHelper
+# -> com.example.examplemod.neoforge.platform.NeoForgePlatformHelper
+```
+
+The call site logs `[examplemod] platform = Fabric` (resp. `NeoForge` / `Forge`)
+at the start of each `runClient` so the dispatch is observable in the log
+output. Reference shape: jaredlll08's MultiLoader-Template — its
+[`Services.java`](https://github.com/jaredlll08/MultiLoader-Template/blob/26.1.2/common/src/main/java/com/example/examplemod/platform/Services.java)
+and per-loader
+[`META-INF/services/...IPlatformHelper`](https://github.com/jaredlll08/MultiLoader-Template/blob/26.1.2/fabric/src/main/resources/META-INF/services/com.example.examplemod.platform.services.IPlatformHelper)
+registrations.
+
 ## Generated sources: `Constants` and `BundleInfo`
 
 After a build each loader subproject carries two generated source roots:
