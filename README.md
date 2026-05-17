@@ -83,6 +83,22 @@ Block resources (blockstate, models, lang entry) live in `common/src/main/resour
 remains pending end-to-end verification — `runClient` may need ad-hoc debugging
 when first wired.
 
+## Generated sources: `BundleInfo`
+
+After a build each loader subproject carries a generated
+`build/generated/sources/java/bundle-info/me/roundaround/trove/gen/BundleInfo.java`
+alongside the also-generated `constants/com/example/examplemod/generated/Constants.java`.
+That's Allay's `generateBundleInfo` task at work: when a consumer opts into bundling a
+library (`troveBundle(...)` here), Allay emits a `BundleInfo` class under the *library's*
+package prefix (`me.roundaround.trove.gen.*`) carrying the *consumer's* identity —
+`GROUP_ID`, `MOD_ID`, `VERSION`, `MINECRAFT_VERSION`, `FULL_VERSION` — as `public static
+final String` fields. Shadow's Phase 11e relocation rewrites `me.roundaround.trove.*` to
+`com.example.examplemod.trove.*` in the final JAR, so the library's compiled code reads
+its host mod's identity at runtime via what is — in the shipped JAR —
+`com.example.examplemod.trove.gen.BundleInfo`, without the library ever having to depend
+on the consumer at compile time. See Allay's `GenerateBundleInfoTask` javadoc and Allay
+SPEC §5.7 for the rationale.
+
 ## Forge bring-up
 
 Forge 26.1 has shipped — eight builds and counting, latest `26.1-62.0.9`,
