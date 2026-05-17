@@ -83,21 +83,32 @@ Block resources (blockstate, models, lang entry) live in `common/src/main/resour
 remains pending end-to-end verification — `runClient` may need ad-hoc debugging
 when first wired.
 
-## Generated sources: `BundleInfo`
+## Generated sources: `Constants` and `BundleInfo`
 
-After a build each loader subproject carries a generated
-`build/generated/sources/java/bundle-info/me/roundaround/trove/gen/BundleInfo.java`
-alongside the also-generated `constants/com/example/examplemod/generated/Constants.java`.
-That's Allay's `generateBundleInfo` task at work: when a consumer opts into bundling a
-library (`troveBundle(...)` here), Allay emits a `BundleInfo` class under the *library's*
-package prefix (`me.roundaround.trove.gen.*`) carrying the *consumer's* identity —
-`GROUP_ID`, `MOD_ID`, `VERSION`, `MINECRAFT_VERSION`, `FULL_VERSION` — as `public static
-final String` fields. Shadow's Phase 11e relocation rewrites `me.roundaround.trove.*` to
-`com.example.examplemod.trove.*` in the final JAR, so the library's compiled code reads
-its host mod's identity at runtime via what is — in the shipped JAR —
-`com.example.examplemod.trove.gen.BundleInfo`, without the library ever having to depend
-on the consumer at compile time. See Allay's `GenerateBundleInfoTask` javadoc and Allay
-SPEC §5.7 for the rationale.
+After a build each loader subproject carries two generated source roots:
+
+- `build/generated/sources/java/constants/com/example/examplemod/generated/Constants.java`
+  — the **consumer-side** identity class. Lives in `examplemod`'s namespace, contains
+  `GROUP_ID`, `MOD_ID`, `VERSION`, `MINECRAFT_VERSION`, `FULL_VERSION`,
+  `GRADLE_PLUGIN_VERSION`, `LOADER`, `LOADER_VERSION`, plus any user-defined values from
+  the `allay { constants { put(...) } }` block. The mod's own source code reads it
+  directly.
+- `build/generated/sources/java/bundle-info/me/roundaround/trove/gen/BundleInfo.java`
+  — the **library-side** identity class. Lives in *Trove's* namespace and only exists
+  because this consumer opts into bundling a library (`troveBundle(...)`). Allay's
+  `generateBundleInfo` task emits it with the same consumer identity fields, so that
+  Trove's compiled code can read them at runtime.
+
+The two classes serve complementary roles, not duplicate ones:
+
+| | `Constants` | `BundleInfo` |
+|---|---|---|
+| Namespace | Consumer (`com.example.examplemod.generated`) | Library (`me.roundaround.trove.gen`) — relocated to `com.example.examplemod.trove.gen` in the shipped JAR |
+| Readers | The consumer mod's own source code | The bundled library's compiled bytecode |
+| Why it exists | Compile-time access to identity + user-defined constants | The library is built **standalone** (no consumer exists yet at library-publish time), so its source code cannot reference a consumer class by name. The library reads its own `BundleInfo` stub at compile time; Shadow's Phase 11e relocation rewrites the FQN at consumer-build time so the bytecode resolves to the consumer-specific copy at runtime. |
+| Loader info? | Yes — `LOADER` + `LOADER_VERSION` (per-loader value) | No — the library declares its loader axis at its own publish coordinates |
+
+See Allay's `GenerateBundleInfoTask` / `GenerateConstantsTask` javadocs and Allay SPEC §5.7 for the full design rationale.
 
 ## Forge bring-up
 
