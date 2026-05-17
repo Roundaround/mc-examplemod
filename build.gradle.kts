@@ -12,21 +12,21 @@
 // per-loader build.gradle.kts only carries genuine loader-specific
 // overrides.
 //
-// What inherits today (AL-001 phase 1):
+// What inherits today (AL-001 phase 1 + AL-036):
 //   library.{version, perLoader}
+//   annotations.{enabled, entrypoints.enabled, mixins.enabled,
+//                injectedInterfaces.enabled}    (AL-036, 2026-05-17)
 //   modrinth.projectId
 //   curseforge.projectId
 //   release.{descriptionFile, changelogFile, versionType, gameVersions,
 //            loaders, sourcesJar}
 //
 // What does NOT inherit yet (still re-declared per loader):
-//   constants.put(...)             — ConstantsExtension is a non-managed Map
-//   annotations.{entrypoints,…}    — AnnotationsExtension uses plain booleans
-//   modrinth.dependencies.{required, optional, …}
-//   curseforge.dependencies.{required, …}
-//
-// Promoting those to managed types so they inherit too is the next phase
-// of AL-001.
+//   constants.put(...)             — ConstantsExtension is a non-managed Map;
+//                                    AL-035 will redesign to a shared common
+//                                    source dir rather than promote-and-inherit
+//   modrinth.dependencies.{required, optional, …}    — Set, AL-036 follow-on
+//   curseforge.dependencies.{required, …}            — Set, AL-036 follow-on
 
 plugins {
     id("me.roundaround.allay")

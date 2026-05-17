@@ -22,18 +22,14 @@ repositories {
 }
 
 allay {
-    // Non-managed DSL — re-declared per loader until ConstantsExtension /
-    // AnnotationsExtension become managed types (next phase of AL-001).
+    // Non-managed DSL — re-declared per loader. ConstantsExtension stays
+    // per-loader until AL-035 redesigns it around a shared common source
+    // dir; annotations { } now inherits from the umbrella under AL-036
+    // and no longer needs re-declaring here.
     constants {
         put("MAX_ENTITIES", 256)
         put("FEATURE_FLAG", true)
         put("DEBUG_NAMESPACE", "examplemod")
-    }
-
-    annotations {
-        entrypoints { setEnabled(true) }
-        mixins { setEnabled(true) }
-        injectedInterfaces { setEnabled(true) }
     }
 }
 

@@ -1,8 +1,9 @@
 // Fabric loader subproject for examplemod. Most Allay DSL inherits from
 // the umbrella's `allay {}` block at ../build.gradle.kts (AL-001 DSL
 // hoist) — only loader-specific overrides and non-managed sub-blocks
-// (constants Map, annotations booleans, modrinth dependencies Set) live
-// here.
+// (constants Map, modrinth.dependencies Set) live here. The annotations
+// toggles inherit from the umbrella under AL-036 (`Property<Boolean>` +
+// `inheritFrom`), so they don't need re-declaring here.
 
 import me.roundaround.allay.devworld.PrepareDevWorldTask
 
@@ -33,15 +34,6 @@ allay {
         put("MAX_ENTITIES", 256)
         put("FEATURE_FLAG", true)
         put("DEBUG_NAMESPACE", "examplemod")
-    }
-
-    // Annotation processing (SPEC §5.6). All three on by default;
-    // calling setEnabled(true) explicitly so the toggle path is
-    // exercised. Non-managed booleans → re-declared per loader.
-    annotations {
-        entrypoints { setEnabled(true) }
-        mixins { setEnabled(true) }
-        injectedInterfaces { setEnabled(true) }
     }
 
     modrinth {
