@@ -7,7 +7,7 @@ import me.roundaround.trove.config.option.BooleanConfigOption;
 import me.roundaround.trove.config.option.EnumConfigOption;
 import me.roundaround.trove.config.option.IntConfigOption;
 import me.roundaround.trove.config.option.PositionConfigOption;
-import me.roundaround.trove.config.value.GameMode;
+import me.roundaround.trove.config.value.GameType;
 
 import java.util.List;
 
@@ -26,7 +26,7 @@ public final class ExampleModConfig extends ModConfigImpl implements GameScopedF
 
     public final BooleanConfigOption modEnabled;
     public final IntConfigOption maxEntities;
-    public final EnumConfigOption<GameMode> defaultGameMode;
+    public final EnumConfigOption<GameType> defaultGameType;
     public final PositionConfigOption hudOffset;
 
     private ExampleModConfig() {
@@ -42,10 +42,10 @@ public final class ExampleModConfig extends ModConfigImpl implements GameScopedF
                 .setMaxValue(4096)
                 .build();
 
-        this.defaultGameMode = EnumConfigOption.builder(
-                        ConfigPath.of("defaults", "gameMode"),
-                        List.of(GameMode.values()))
-                .setDefaultValue(GameMode.SURVIVAL)
+        this.defaultGameType = EnumConfigOption.builder(
+                        ConfigPath.of("defaults", "gameType"),
+                        List.of(GameType.values()))
+                .setDefaultValue(GameType.SURVIVAL)
                 .build();
 
         this.hudOffset = PositionConfigOption.builder(ConfigPath.of("hud", "offset"))
@@ -56,7 +56,7 @@ public final class ExampleModConfig extends ModConfigImpl implements GameScopedF
     protected void registerOptions() {
         register(this.modEnabled);
         register(this.maxEntities);
-        register(this.defaultGameMode);
+        register(this.defaultGameType);
         register(this.hudOffset);
     }
 }
