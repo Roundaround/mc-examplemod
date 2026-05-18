@@ -43,18 +43,18 @@ allay {
     }
 }
 
-// Per-module Trove deps on the `troveBundle` configuration Allay
-// created at plugin-apply from `library_id`. Version-less by design:
-// the trove-bom platform Allay adds to `troveBundle` (from
-// library.version inherited from the umbrella) pins each module at
-// 5.0.0+26.1 via its <dependencyManagement> block. perLoader=true
-// (also inherited) rewrites these to me.roundaround:trove-fabric-{module}
-// at resolution time. Transitive closure (config → core, observables;
-// config-gui → config, gui, observables) flows from each module's
-// published POM per Trove SPEC §3.4.
+// Per-module Trove deps on the literal `libBundle` configuration Allay
+// always creates. BOM-managed: the platform() dep pins every module at
+// 5.0.0+26.1 via its <dependencyManagement> block. Trove's per-loader
+// publishing scheme means this Fabric subproject explicitly names
+// `trove-fabric-*` — the NeoForge / Forge siblings name their own loader
+// segment in their build.gradle.kts. Transitive closure (config → core,
+// observables; config-gui → config, gui, observables) flows from each
+// module's published POM.
 dependencies {
-    "troveBundle"("me.roundaround:trove-config-gui")
-    "troveBundle"("me.roundaround:trove-network")
+    "libBundle"(platform("me.roundaround:trove-bom:5.0.0+26.1"))
+    "libBundle"("me.roundaround:trove-fabric-config-gui")
+    "libBundle"("me.roundaround:trove-fabric-network")
 }
 
 sourceSets.main.get().java.srcDir(layout.projectDirectory.dir("../common/src/main/java"))

@@ -14,7 +14,6 @@
 //
 // What inherits today:
 //   description / authors / repository                    (AL-001 follow-on, 2026-05-17)
-//   library.{version, perLoader}
 //   annotations.{enabled, entrypoints.enabled, mixins.enabled,
 //                injectedInterfaces.enabled}             (AL-036, 2026-05-17)
 //   modrinth.{projectId, dependencies.{required,
@@ -31,6 +30,12 @@
 //               loader-specific values — they write `{Loader}Constants.java`
 //               (FabricConstants, NeoForgeConstants, ForgeConstants) into
 //               their own per-subproject generated dir.
+//
+// Library bundling moved out of both the DSL and the property surface
+// entirely. Each loader subproject declares its own `libBundle` deps in
+// its build.gradle.kts directly — see fabric/build.gradle.kts for the
+// shape. Allay derives per-library identity from the resolved artifact
+// metadata at JAR-assembly time.
 //
 // Dependency-set inheritance is *additive*: umbrella's
 // `required("fabric-api")` and a loader's `required("modmenu")` merge
@@ -60,18 +65,6 @@ allay {
     description.set("Every-Allay-feature multi-loader integration example.")
     authors.set(listOf("Roundaround"))
     repository.set("https://github.com/Roundaround/examplemod")
-
-    // Library bundling (SPEC §5.4 / Phase 11). `version` pins the
-    // me.roundaround:trove-bom:5.0.0+26.1 platform Allay adds to
-    // `troveBundle`, so per-module deps (declared on each loader's
-    // troveBundle configuration below) resolve version-less through
-    // the BOM. `perLoader=true` turns on the dep-substitution rule
-    // that rewrites me.roundaround:trove-{module} →
-    // me.roundaround:trove-{loader}-{module} at resolution time.
-    library {
-        version.set("5.0.0")
-        perLoader.set(true)
-    }
 
     // Modrinth (SPEC §5.14). projectId is a placeholder slug — real
     // publishing requires `modrinth_token` in gradle.properties. The

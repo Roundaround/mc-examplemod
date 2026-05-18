@@ -11,8 +11,8 @@ plugins {
     id("me.roundaround.allay")
 }
 
-// perLoader=true (inherited) rewrites me.roundaround:trove-{module} →
-// me.roundaround:trove-neoforge-{module} at resolution time.
+// This subproject spells out the neoforge-axis Trove coords directly —
+// no perLoader substitution layer in the plugin anymore.
 repositories {
     exclusiveContent {
         forRepository { mavenLocal() }
@@ -28,8 +28,9 @@ repositories {
 // NeoForge.
 
 dependencies {
-    "troveBundle"("me.roundaround:trove-config-gui")
-    "troveBundle"("me.roundaround:trove-network")
+    "libBundle"(platform("me.roundaround:trove-bom:5.0.0+26.1"))
+    "libBundle"("me.roundaround:trove-neoforge-config-gui")
+    "libBundle"("me.roundaround:trove-neoforge-network")
 }
 
 sourceSets.main.get().java.srcDir(layout.projectDirectory.dir("../common/src/main/java"))

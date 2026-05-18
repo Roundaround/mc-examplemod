@@ -11,12 +11,9 @@ plugins {
     id("me.roundaround.allay")
 }
 
-// perLoader=true (inherited) rewrites me.roundaround:trove-{module} →
-// me.roundaround:trove-forge-{module} at resolution time. Resolution
-// fails today: Trove's Forge-axis JARs don't exist yet (workspace
-// TASKS.md P5). Landing the block now keeps the surface symmetric
-// across all three loaders; the failure surfaces only when
-// :forge:build resolves troveBundle (M5 / F5 territory).
+// This subproject spells out the forge-axis Trove coords directly. The
+// trove-forge-* artifacts are still TODO upstream — resolution fails
+// today, but the symmetry across all three loaders is intentional.
 repositories {
     exclusiveContent {
         forRepository { mavenLocal() }
@@ -29,8 +26,9 @@ repositories {
 // `constants { … }` block under AL-035).
 
 dependencies {
-    "troveBundle"("me.roundaround:trove-config-gui")
-    "troveBundle"("me.roundaround:trove-network")
+    "libBundle"(platform("me.roundaround:trove-bom:5.0.0+26.1"))
+    "libBundle"("me.roundaround:trove-forge-config-gui")
+    "libBundle"("me.roundaround:trove-forge-network")
 }
 
 sourceSets.main.get().java.srcDir(layout.projectDirectory.dir("../common/src/main/java"))
