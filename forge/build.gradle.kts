@@ -25,10 +25,15 @@ repositories {
 // the umbrella's allay {} at ../build.gradle.kts (including the shared
 // `constants { … }` block under AL-035).
 
+// TR-003 (workspace TASKS.md): trove-{loader}-core / trove-{loader}-gui /
+// trove-{loader}-config-gui are per-loader; trove-common / trove-observables
+// / trove-network / trove-config are loader-neutral and spelled once. See
+// ../fabric/build.gradle.kts for the full rationale.
 dependencies {
     "libBundle"(platform("me.roundaround:trove-bom:5.0.0+26.1"))
+    "libBundle"("me.roundaround:trove-forge-core")
     "libBundle"("me.roundaround:trove-forge-config-gui")
-    "libBundle"("me.roundaround:trove-forge-network")
+    "libBundle"("me.roundaround:trove-network")
 }
 
 sourceSets.main.get().java.srcDir(layout.projectDirectory.dir("../common/src/main/java"))

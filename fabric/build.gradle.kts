@@ -45,16 +45,29 @@ allay {
 
 // Per-module Trove deps on the literal `libBundle` configuration Allay
 // always creates. BOM-managed: the platform() dep pins every module at
-// 5.0.0+26.1 via its <dependencyManagement> block. Trove's per-loader
-// publishing scheme means this Fabric subproject explicitly names
-// `trove-fabric-*` — the NeoForge / Forge siblings name their own loader
-// segment in their build.gradle.kts. Transitive closure (config → core,
-// observables; config-gui → config, gui, observables) flows from each
-// module's published POM.
+// 5.0.0+26.1 via its <dependencyManagement> block.
+//
+// After TR-003 (workspace TASKS.md), Trove ships a mix of per-loader and
+// loader-neutral artifacts:
+//   - Per-loader (spelled with a loader segment per loader subproject):
+//     trove-{loader}-core, trove-{loader}-gui, trove-{loader}-config-gui.
+//   - Loader-neutral (spelled once, no loader segment, regardless of which
+//     loader subproject is consuming): trove-common, trove-observables,
+//     trove-network, trove-config.
+//
+// `trove-fabric-core` is declared explicitly because the loader-side
+// bootstrap (PathAccessor / Env / event impls) is what makes the
+// loader-neutral surface in trove-common actually functional at runtime —
+// the dep graph between config (neutral) and core (per-loader) used to be
+// expressed via config → core, but TR-003 reroutes config → common; core
+// is now the consumer's responsibility to include. Transitive closure
+// (config-gui → config, gui, observables, common; config → common,
+// observables; gui → common; core → common) flows from the published POMs.
 dependencies {
     "libBundle"(platform("me.roundaround:trove-bom:5.0.0+26.1"))
+    "libBundle"("me.roundaround:trove-fabric-core")
     "libBundle"("me.roundaround:trove-fabric-config-gui")
-    "libBundle"("me.roundaround:trove-fabric-network")
+    "libBundle"("me.roundaround:trove-network")
 }
 
 sourceSets.main.get().java.srcDir(layout.projectDirectory.dir("../common/src/main/java"))
