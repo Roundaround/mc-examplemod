@@ -1,5 +1,6 @@
 package com.example.examplemod.neoforge;
 
+import com.example.examplemod.config.ExampleModConfig;
 import com.example.examplemod.neoforge.content.NeoForgeBlocks;
 import com.example.examplemod.platform.PlatformBanner;
 import net.neoforged.bus.api.IEventBus;
@@ -22,6 +23,7 @@ public final class NeoForgeMod {
     public NeoForgeMod(IEventBus modBus, ModContainer container) {
         // EX-002: SPI dispatch happens inside common-side PlatformBanner.
         PlatformBanner.logActivePlatform();
+        ExampleModConfig.INSTANCE.init();
         // Bind DeferredRegister.Blocks + Items to the mod bus. NeoForge
         // fires their RegisterEvents during the mod-bus lifecycle; the
         // suppliers passed to NeoForgeBlocks's `BLOCKS.registerSimpleBlock`

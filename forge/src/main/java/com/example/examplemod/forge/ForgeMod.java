@@ -1,5 +1,6 @@
 package com.example.examplemod.forge;
 
+import com.example.examplemod.config.ExampleModConfig;
 import com.example.examplemod.forge.content.ForgeBlocks;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -25,6 +26,7 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 @Mod("examplemod")
 public final class ForgeMod {
     public ForgeMod(FMLJavaModLoadingContext context) {
+        ExampleModConfig.INSTANCE.init();
         // DeferredRegister.register(BusGroup) listens to RegisterEvent on
         // the mod bus group, dispatching the registered suppliers when
         // FML fires it during mod load. Same pattern as NeoForge, just

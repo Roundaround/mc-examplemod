@@ -1,5 +1,6 @@
 package com.example.examplemod.fabric.entrypoint;
 
+import com.example.examplemod.config.ExampleModConfig;
 import com.example.examplemod.fabric.content.FabricBlocks;
 import com.example.examplemod.platform.PlatformBanner;
 import me.roundaround.allay.api.Entrypoint;
@@ -26,6 +27,7 @@ public final class ModMain implements ModInitializer {
         // IPlatformHelper impl with no loader-specific symbol on the
         // common side and no per-loader gate in the call path.
         PlatformBanner.logActivePlatform();
+        ExampleModConfig.INSTANCE.init();
         FabricBlocks.register();
     }
 }
