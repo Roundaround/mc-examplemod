@@ -47,26 +47,26 @@ allay {
 // always creates. BOM-managed: the platform() dep pins every module at
 // 5.0.0+26.1 via its <dependencyManagement> block.
 //
-// After TR-003 (workspace TASKS.md), Trove ships a mix of per-loader and
-// loader-neutral artifacts:
+// After TR-017 (workspace TASKS.md, follow-on to TR-003), Trove ships a
+// mix of per-loader and loader-neutral artifacts:
 //   - Per-loader (spelled with a loader segment per loader subproject):
-//     trove-{loader}-core, trove-{loader}-gui, trove-{loader}-config-gui.
+//     trove-{loader}-core only — this is the runtime bootstrap (entrypoint,
+//     PathAccessor impl, event bridges) that installs common's abstractions
+//     at mod init.
 //   - Loader-neutral (spelled once, no loader segment, regardless of which
 //     loader subproject is consuming): trove-common, trove-observables,
-//     trove-network, trove-config.
+//     trove-network, trove-config, trove-gui, trove-config-gui.
 //
 // `trove-fabric-core` is declared explicitly because the loader-side
-// bootstrap (PathAccessor / Env / event impls) is what makes the
-// loader-neutral surface in trove-common actually functional at runtime —
-// the dep graph between config (neutral) and core (per-loader) used to be
-// expressed via config → core, but TR-003 reroutes config → common; core
-// is now the consumer's responsibility to include. Transitive closure
-// (config-gui → config, gui, observables, common; config → common,
-// observables; gui → common; core → common) flows from the published POMs.
+// bootstrap is what makes the loader-neutral surface in trove-common
+// actually functional at runtime — without it, PathAccessor.get() / Env.current()
+// would throw IllegalStateException. Transitive closure (config-gui →
+// config, gui, observables, common; config → common, observables; gui →
+// common; core → common) flows from the published POMs.
 dependencies {
     "libBundle"(platform("me.roundaround:trove-bom:5.0.0+26.1"))
     "libBundle"("me.roundaround:trove-fabric-core")
-    "libBundle"("me.roundaround:trove-fabric-config-gui")
+    "libBundle"("me.roundaround:trove-config-gui")
     "libBundle"("me.roundaround:trove-network")
 }
 

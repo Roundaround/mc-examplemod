@@ -27,14 +27,14 @@ repositories {
 // metadata layer either; modrinth.dependencies stays empty for
 // NeoForge.
 
-// TR-003 (workspace TASKS.md): trove-{loader}-core / trove-{loader}-gui /
-// trove-{loader}-config-gui are per-loader; trove-common / trove-observables
-// / trove-network / trove-config are loader-neutral and spelled once. See
+// TR-017 (workspace TASKS.md, follow-on to TR-003): only trove-{loader}-core
+// is per-loader now; everything else (common, observables, network, config,
+// gui, config-gui) is loader-neutral and spelled once. See
 // ../fabric/build.gradle.kts for the full rationale.
 dependencies {
     "libBundle"(platform("me.roundaround:trove-bom:5.0.0+26.1"))
     "libBundle"("me.roundaround:trove-neoforge-core")
-    "libBundle"("me.roundaround:trove-neoforge-config-gui")
+    "libBundle"("me.roundaround:trove-config-gui")
     "libBundle"("me.roundaround:trove-network")
 }
 
