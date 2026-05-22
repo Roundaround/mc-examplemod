@@ -2,6 +2,7 @@ package com.example.examplemod.forge;
 
 import com.example.examplemod.config.ExampleModConfig;
 import com.example.examplemod.forge.content.ForgeBlocks;
+import me.roundaround.trove.forge.TroveForge;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -26,6 +27,12 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 @Mod("examplemod")
 public final class ForgeMod {
     public ForgeMod(FMLJavaModLoadingContext context) {
+        // Trove no longer self-registers as a @Mod on Forge — the consumer
+        // drives the bootstrap explicitly. After Allay relocates the
+        // me.roundaround.trove.forge symbols into the consumer's package,
+        // this call still resolves because the import + symbol rewrite
+        // ride together.
+        TroveForge.bootstrap(context);
         ExampleModConfig.INSTANCE.init();
         // DeferredRegister.register(BusGroup) listens to RegisterEvent on
         // the mod bus group, dispatching the registered suppliers when

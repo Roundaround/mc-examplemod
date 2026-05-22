@@ -3,6 +3,7 @@ package com.example.examplemod.neoforge;
 import com.example.examplemod.config.ExampleModConfig;
 import com.example.examplemod.neoforge.content.NeoForgeBlocks;
 import com.example.examplemod.platform.PlatformBanner;
+import me.roundaround.trove.neoforge.TroveNeoForge;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -23,6 +24,12 @@ public final class NeoForgeMod {
     public NeoForgeMod(IEventBus modBus, ModContainer container) {
         // EX-002: SPI dispatch happens inside common-side PlatformBanner.
         PlatformBanner.logActivePlatform();
+        // Trove no longer self-registers as a @Mod on NeoForge — the
+        // consumer drives the bootstrap explicitly. After Allay relocates
+        // me.roundaround.trove.neoforge → com.example.examplemod.trove
+        // .neoforge in the shadow JAR, this call still resolves because
+        // the import + symbol rewrite ride together.
+        TroveNeoForge.bootstrap(modBus, container);
         ExampleModConfig.INSTANCE.init();
         // Bind DeferredRegister.Blocks + Items to the mod bus. NeoForge
         // fires their RegisterEvents during the mod-bus lifecycle; the
