@@ -17,7 +17,7 @@ public final class HudOffsetEditScreen extends PositionEditScreen {
     private LabelWidget valueLabel;
 
     private HudOffsetEditScreen(ConfigScreen parent, PositionConfigOption option) {
-        super(Component.literal("HUD offset"), parent, option);
+        super(Component.translatable("examplemod.hud.offset.title"), parent, option);
     }
 
     public static SubScreenControl.SubScreenFactory<Position, PositionConfigOption> factory() {

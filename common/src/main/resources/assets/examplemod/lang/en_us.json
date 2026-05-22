@@ -1,3 +1,11 @@
 {
-  "block.examplemod.example_block": "Example Block"
+  "block.examplemod.example_block": "Example Block",
+
+  "examplemod.config.title": "Example Mod — Settings",
+
+  "examplemod.modEnabled.label": "Enable mod",
+  "examplemod.limits.maxEntities.label": "Max entities",
+  "examplemod.defaults.gameType.label": "Default game mode",
+  "examplemod.hud.offset.label": "HUD offset",
+  "examplemod.hud.offset.title": "HUD offset"
 }
