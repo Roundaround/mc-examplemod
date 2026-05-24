@@ -1,5 +1,6 @@
 package com.example.examplemod.neoforge;
 
+import com.example.examplemod.client.ExampleModConfigScreen;
 import com.example.examplemod.config.ExampleModConfig;
 import com.example.examplemod.neoforge.content.NeoForgeBlocks;
 import com.example.examplemod.platform.PlatformBanner;
@@ -8,6 +9,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
 // NeoForge 26.1+ entry point. FML discovers it by class-scanning for
 // @Mod at runtime; the constructor runs at mod load. The two-arg shape
@@ -46,5 +48,12 @@ public final class NeoForgeMod {
         // wiring path.
         modBus.addListener(FMLClientSetupEvent.class, event -> {
         });
+
+        // Wire the config screen into the mods-list config button.
+        // NeoForge looks up IConfigScreenFactory via ModContainer's
+        // extension-point registry; the lambda matches the SAM
+        // (modContainer, parent) -> Screen.
+        container.registerExtensionPoint(IConfigScreenFactory.class,
+                (modContainer, parent) -> new ExampleModConfigScreen(parent));
     }
 }

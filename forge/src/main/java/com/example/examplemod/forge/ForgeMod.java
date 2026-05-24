@@ -1,8 +1,10 @@
 package com.example.examplemod.forge;
 
+import com.example.examplemod.client.ExampleModConfigScreen;
 import com.example.examplemod.config.ExampleModConfig;
 import com.example.examplemod.forge.content.ForgeBlocks;
 import me.roundaround.trove.forge.TroveForge;
+import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -46,5 +48,16 @@ public final class ForgeMod {
         FMLClientSetupEvent.getBus(context.getModBusGroup())
                 .addListener(event -> {
                 });
+
+        // Wire the config screen into the mods-list config button.
+        // Forge looks up ConfigScreenHandler.ConfigScreenFactory via
+        // ModContainer's extension-point registry. The Supplier shape
+        // (vs NeoForge's direct lambda) is Forge's `registerExtensionPoint(
+        // Class, Supplier<T>)` requirement — extension instances are
+        // instantiated lazily.
+        context.getContainer().registerExtensionPoint(
+                ConfigScreenHandler.ConfigScreenFactory.class,
+                () -> new ConfigScreenHandler.ConfigScreenFactory(
+                        (mc, parent) -> new ExampleModConfigScreen(parent)));
     }
 }
