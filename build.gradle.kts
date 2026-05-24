@@ -1,4 +1,4 @@
-// Umbrella project for examplemod (AL-001 DSL hoist). Applies the Allay
+// Umbrella project for examplemod. Applies the Allay
 // plugin so the shared `allay { ... }` block below registers on the root
 // `AllayExtension`, then Allay's umbrella-mode detection short-circuits
 // past the compile/run/publish configurator chain (the root has no
@@ -13,19 +13,19 @@
 // overrides.
 //
 // What inherits today:
-//   description / authors / repository                    (AL-001 follow-on, 2026-05-17)
+//   description / authors / repository                   
 //   annotations.{enabled, entrypoints.enabled, mixins.enabled,
-//                injectedInterfaces.enabled}             (AL-036, 2026-05-17)
+//                injectedInterfaces.enabled}            
 //   modrinth.{projectId, dependencies.{required,
-//             optional, incompatible, embedded}}          (AL-036 follow-on, 2026-05-17)
-//   curseforge.{projectId, dependencies.{required, …}}    (AL-036 follow-on, 2026-05-17)
+//             optional, incompatible, embedded}}         
+//   curseforge.{projectId, dependencies.{required, …}}   
 //   release.{descriptionFile, changelogFile, versionType, gameVersions,
 //            loaders, sourcesJar}
 //   constants — umbrella's `Constants.java` is written into a shared
 //               `{umbrellaBuildDir}/generated/sources/java/constants-common/`
 //               dir; each loader subproject's main source set adds that
 //               dir as a srcDir so the file is compiled into every
-//               loader output (AL-035, 2026-05-17). Per-loader subprojects
+//               loader output. Per-loader subprojects
 //               can still declare their own `constants { … }` block for
 //               loader-specific values — they write `{Loader}Constants.java`
 //               (FabricConstants, NeoForgeConstants, ForgeConstants) into
@@ -48,7 +48,7 @@ plugins {
 }
 
 allay {
-    // Identity-level mod metadata (AL-001 follow-on, 2026-05-17). The
+    // Identity-level mod metadata. The
     // patcher writes these into the loader's manifest at populate time:
     //   description → fabric.mod.json `description` /
     //                 NeoForge & Forge [[mods]].description
@@ -68,8 +68,7 @@ allay {
 
     // Modrinth (SPEC §5.14). projectId is a placeholder slug — real
     // publishing requires `modrinth_token` in gradle.properties. The
-    // dependency sets now inherit additively (AL-036 follow-on:
-    // `SetProperty.addAll` capture), so the umbrella can declare deps
+    // dependency sets now inherit additively, so the umbrella can declare deps
     // shared across all three loaders and per-loader subprojects can
     // augment them. examplemod's only Modrinth dep — fabric-api — is
     // Fabric-specific, so it stays in fabric/build.gradle.kts rather
@@ -94,7 +93,7 @@ allay {
         sourcesJar.set(true)
     }
 
-    // Constants (SPEC §4.2 / §5.7 — AL-035). The umbrella's
+    // Constants (SPEC §4.2 / §5.7 — ). The umbrella's
     // generateConstants writes a single `Constants` class with these
     // shared fields into `{umbrellaBuildDir}/generated/sources/java/
     // constants-common/`; each loader subproject's main source set

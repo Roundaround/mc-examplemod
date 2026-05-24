@@ -1,12 +1,8 @@
 // Fabric loader subproject for examplemod. Most Allay DSL inherits from
-// the umbrella's `allay {}` block at ../build.gradle.kts (AL-001 DSL
-// hoist) — only loader-specific overrides live here. The annotations
-// toggles inherit from the umbrella under AL-036, modrinth/curseforge
-// dependency sets inherit additively under the AL-036 follow-on, and
-// constants now flows in via a shared generated source dir (AL-035:
-// the umbrella writes a single `Constants.java` that this subproject's
-// main source set picks up automatically; a per-loader `constants { … }`
-// block here would generate an additional `FabricConstants.java`).
+// the umbrella's `allay {}` block at ../build.gradle.kts — only loader-specific overrides live here. The annotations
+// toggles inherit from the umbrella under , modrinth/curseforge
+// dependency sets inherit additively under the follow-on, and
+// constants now flows in via a shared generated source dir.
 
 import me.roundaround.allay.devworld.PrepareDevWorldTask
 
