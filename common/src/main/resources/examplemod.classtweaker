@@ -1,0 +1,14 @@
+classTweaker v1 official
+
+# Entity — EntityMixin injects the Mountable interface and needs
+# access to package-private members for the mount/dismount logic.
+accessible class net/minecraft/world/entity/Entity
+mutable field net/minecraft/world/entity/Entity passengers Ljava/util/List;
+
+# Screen — ExampleModConfigScreen's inheritance chain
+# (ConfigScreen → Screen) requires the class to be non-final.
+extendable class net/minecraft/client/gui/screens/Screen
+
+# MinecraftServer — ServerTickMixin hooks the tick loop and reads
+# the current tick count.
+accessible method net/minecraft/server/MinecraftServer getTickCount ()I
