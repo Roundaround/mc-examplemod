@@ -1,6 +1,9 @@
 {
   "block.examplemod.example_block": "Example Block",
 
+  "resourcePack.examplemod.diamond_blocks.name": "Example: Diamond Block override",
+  "resourcePack.examplemod.diamond_blocks.description": "Built-in pack demo (Trove). Repaints examplemod:example_block with the diamond texture.",
+
   "examplemod.config.title": "Example Mod — Settings",
 
   "examplemod.modEnabled.label": "Enable mod",

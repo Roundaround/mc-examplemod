@@ -3,6 +3,7 @@ package com.example.examplemod.forge;
 import com.example.examplemod.client.ExampleModConfigScreen;
 import com.example.examplemod.config.ExampleModConfig;
 import com.example.examplemod.forge.content.ForgeBlocks;
+import com.example.examplemod.resource.ExampleResourcePacks;
 import me.roundaround.trove.forge.TroveForge;
 import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.fml.common.Mod;
@@ -36,6 +37,7 @@ public final class ForgeMod {
         // ride together.
         TroveForge.bootstrap(context);
         ExampleModConfig.INSTANCE.init();
+        ExampleResourcePacks.register();
         // DeferredRegister.register(BusGroup) listens to RegisterEvent on
         // the mod bus group, dispatching the registered suppliers when
         // FML fires it during mod load. Same pattern as NeoForge, just

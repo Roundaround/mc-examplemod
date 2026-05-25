@@ -3,6 +3,7 @@ package com.example.examplemod.fabric.entrypoint;
 import com.example.examplemod.config.ExampleModConfig;
 import com.example.examplemod.fabric.content.FabricBlocks;
 import com.example.examplemod.platform.PlatformBanner;
+import com.example.examplemod.resource.ExampleResourcePacks;
 import me.roundaround.allay.api.Entrypoint;
 import net.fabricmc.api.ModInitializer;
 
@@ -29,5 +30,6 @@ public final class ModMain implements ModInitializer {
         PlatformBanner.logActivePlatform();
         ExampleModConfig.INSTANCE.init();
         FabricBlocks.register();
+        ExampleResourcePacks.register();
     }
 }

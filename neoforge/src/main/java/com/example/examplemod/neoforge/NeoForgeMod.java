@@ -4,6 +4,7 @@ import com.example.examplemod.client.ExampleModConfigScreen;
 import com.example.examplemod.config.ExampleModConfig;
 import com.example.examplemod.neoforge.content.NeoForgeBlocks;
 import com.example.examplemod.platform.PlatformBanner;
+import com.example.examplemod.resource.ExampleResourcePacks;
 import me.roundaround.trove.neoforge.TroveNeoForge;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -33,6 +34,7 @@ public final class NeoForgeMod {
         // the import + symbol rewrite ride together.
         TroveNeoForge.bootstrap(modBus, container);
         ExampleModConfig.INSTANCE.init();
+        ExampleResourcePacks.register();
         // Bind DeferredRegister.Blocks + Items to the mod bus. NeoForge
         // fires their RegisterEvents during the mod-bus lifecycle; the
         // suppliers passed to NeoForgeBlocks's `BLOCKS.registerSimpleBlock`

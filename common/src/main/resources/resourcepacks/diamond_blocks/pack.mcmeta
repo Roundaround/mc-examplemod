@@ -1,0 +1,8 @@
+{
+  "pack": {
+    "description": {
+      "translate": "resourcePack.examplemod.diamond_blocks.description"
+    },
+    "pack_format": 46
+  }
+}
