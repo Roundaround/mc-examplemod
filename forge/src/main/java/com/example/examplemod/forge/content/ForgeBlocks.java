@@ -1,11 +1,16 @@
 package com.example.examplemod.forge.content;
 
 import com.example.examplemod.content.ExampleModIds;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.eventbus.api.bus.BusGroup;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -44,11 +49,27 @@ public final class ForgeBlocks {
                                     .setId(ExampleModIds.EXAMPLE_BLOCK_ITEM_KEY)
                                     .useBlockDescriptionPrefix()));
 
+    // Vanilla's CreativeModeTabs.BUILDING_BLOCKS key is package-private,
+    // so reconstruct it here. ResourceKey.create interns by registry+id,
+    // so this instance equals the one vanilla registered.
+    private static final ResourceKey<CreativeModeTab> BUILDING_BLOCKS_TAB = ResourceKey.create(
+            Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("building_blocks"));
+
     private ForgeBlocks() {
     }
 
     public static void register(BusGroup modBusGroup) {
         BLOCKS.register(modBusGroup);
         ITEMS.register(modBusGroup);
+
+        // Forge's BuildCreativeModeTabContentsEvent exposes a single static
+        // EventBus<T> (no per-mod-bus split), so subscription is via the
+        // event class's BUS field rather than modBusGroup. The event fires
+        // once per tab; filter by tab key and insert EXAMPLE_BLOCK_ITEM.
+        BuildCreativeModeTabContentsEvent.BUS.addListener(event -> {
+            if (BUILDING_BLOCKS_TAB.equals(event.getTabKey())) {
+                event.accept(EXAMPLE_BLOCK_ITEM.get());
+            }
+        });
     }
 }

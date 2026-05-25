@@ -1,10 +1,15 @@
 package com.example.examplemod.neoforge.content;
 
 import com.example.examplemod.content.ExampleModIds;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -32,11 +37,26 @@ public final class NeoForgeBlocks {
     public static final DeferredItem<?> EXAMPLE_BLOCK_ITEM =
             ITEMS.registerSimpleBlockItem(EXAMPLE_BLOCK);
 
+    // Vanilla's CreativeModeTabs.BUILDING_BLOCKS key is package-private,
+    // so reconstruct it here. ResourceKey.create interns by registry+id,
+    // so this instance equals the one vanilla registered.
+    private static final ResourceKey<CreativeModeTab> BUILDING_BLOCKS_TAB = ResourceKey.create(
+            Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("building_blocks"));
+
     private NeoForgeBlocks() {
     }
 
     public static void register(IEventBus modBus) {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
+
+        // BuildCreativeModeTabContentsEvent is an IModBusEvent — it fires
+        // once per tab during populate, so the listener filters by tab key
+        // and inserts EXAMPLE_BLOCK_ITEM into the Building Blocks tab.
+        modBus.addListener(BuildCreativeModeTabContentsEvent.class, event -> {
+            if (BUILDING_BLOCKS_TAB.equals(event.getTabKey())) {
+                event.accept(EXAMPLE_BLOCK_ITEM.get());
+            }
+        });
     }
 }

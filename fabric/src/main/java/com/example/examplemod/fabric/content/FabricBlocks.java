@@ -1,9 +1,14 @@
 package com.example.examplemod.fabric.content;
 
 import com.example.examplemod.content.ExampleModIds;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -30,8 +35,17 @@ public final class FabricBlocks {
     private FabricBlocks() {
     }
 
+    // Vanilla's CreativeModeTabs.BUILDING_BLOCKS key is package-private,
+    // so reconstruct it here. ResourceKey.create interns by registry+id,
+    // so this instance is `==` to the one vanilla registered.
+    private static final ResourceKey<CreativeModeTab> BUILDING_BLOCKS_TAB = ResourceKey.create(
+            Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("building_blocks"));
+
     public static void register() {
         Registry.register(BuiltInRegistries.BLOCK, ExampleModIds.EXAMPLE_BLOCK_KEY, EXAMPLE_BLOCK);
         Registry.register(BuiltInRegistries.ITEM, ExampleModIds.EXAMPLE_BLOCK_ITEM_KEY, EXAMPLE_BLOCK_ITEM);
+
+        CreativeModeTabEvents.modifyOutputEvent(BUILDING_BLOCKS_TAB)
+                .register(output -> output.accept(EXAMPLE_BLOCK_ITEM));
     }
 }
