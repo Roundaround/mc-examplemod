@@ -1,8 +1,11 @@
 package com.example.examplemod.neoforge;
 
+import com.example.examplemod.client.ExampleKeyBindings;
 import com.example.examplemod.client.ExampleModConfigScreen;
+import com.example.examplemod.client.ExampleScreenOverlay;
 import com.example.examplemod.config.ExampleModConfig;
 import com.example.examplemod.neoforge.content.NeoForgeBlocks;
+import com.example.examplemod.network.ExampleNetworking;
 import com.example.examplemod.platform.PlatformBanner;
 import com.example.examplemod.resource.ExampleResourcePacks;
 import me.roundaround.trove.neoforge.TroveNeoForge;
@@ -35,6 +38,7 @@ public final class NeoForgeMod {
         TroveNeoForge.bootstrap(modBus, container);
         ExampleModConfig.INSTANCE.init();
         ExampleResourcePacks.register();
+        ExampleNetworking.register();
         // Bind DeferredRegister.Blocks + Items to the mod bus. NeoForge
         // fires their RegisterEvents during the mod-bus lifecycle; the
         // suppliers passed to NeoForgeBlocks's `BLOCKS.registerSimpleBlock`
@@ -49,6 +53,8 @@ public final class NeoForgeMod {
         // scaffold has no client setup work — it just demonstrates the
         // wiring path.
         modBus.addListener(FMLClientSetupEvent.class, event -> {
+            ExampleKeyBindings.register();
+            ExampleScreenOverlay.register();
         });
 
         // Wire the config screen into the mods-list config button.

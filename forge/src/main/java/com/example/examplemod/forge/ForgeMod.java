@@ -1,8 +1,11 @@
 package com.example.examplemod.forge;
 
+import com.example.examplemod.client.ExampleKeyBindings;
 import com.example.examplemod.client.ExampleModConfigScreen;
+import com.example.examplemod.client.ExampleScreenOverlay;
 import com.example.examplemod.config.ExampleModConfig;
 import com.example.examplemod.forge.content.ForgeBlocks;
+import com.example.examplemod.network.ExampleNetworking;
 import com.example.examplemod.resource.ExampleResourcePacks;
 import me.roundaround.trove.forge.TroveForge;
 import net.minecraftforge.client.ConfigScreenHandler;
@@ -38,6 +41,7 @@ public final class ForgeMod {
         TroveForge.bootstrap(context);
         ExampleModConfig.INSTANCE.init();
         ExampleResourcePacks.register();
+        ExampleNetworking.register();
         // DeferredRegister.register(BusGroup) listens to RegisterEvent on
         // the mod bus group, dispatching the registered suppliers when
         // FML fires it during mod load. Same pattern as NeoForge, just
@@ -49,6 +53,8 @@ public final class ForgeMod {
         // scaffold has no client setup work — it just demonstrates wiring.
         FMLClientSetupEvent.getBus(context.getModBusGroup())
                 .addListener(event -> {
+                    ExampleKeyBindings.register();
+                    ExampleScreenOverlay.register();
                 });
 
         // Wire the config screen into the mods-list config button.
