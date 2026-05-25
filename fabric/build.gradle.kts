@@ -66,9 +66,6 @@ dependencies {
     "libBundle"("me.roundaround:trove-network")
 }
 
-sourceSets.main.get().java.srcDir(layout.projectDirectory.dir("../common/src/main/java"))
-sourceSets.main.get().resources.srcDir(layout.projectDirectory.dir("../common/src/main/resources"))
-
 // PrepareDevWorld customization (SPEC §5.11). Demonstrates the no-DSL
 // property override path — `tasks.named<PrepareDevWorldTask>(...) { ... }`
 // is the documented surface.
