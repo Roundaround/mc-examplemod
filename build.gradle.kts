@@ -13,7 +13,8 @@
 // overrides.
 //
 // What inherits today:
-//   description / authors / repository                   
+//   displayName / description / authors / repository /
+//   homepage / issues / icon / logoFile
 //   annotations.{enabled, entrypoints.enabled, mixins.enabled,
 //                injectedInterfaces.enabled}            
 //   modrinth.{projectId, dependencies.{required,
@@ -50,21 +51,22 @@ plugins {
 allay {
     // Identity-level mod metadata. The
     // patcher writes these into the loader's manifest at populate time:
-    //   description → fabric.mod.json `description` /
-    //                 NeoForge & Forge [[mods]].description
-    //   authors     → fabric.mod.json `authors` (JSON array) /
-    //                 NeoForge & Forge [[mods]].authors (comma-joined
-    //                 string — those schemas store it as one string,
-    //                 not an array)
-    //   repository  → fabric.mod.json `contact.sources` /
-    //                 NeoForge & Forge [[mods]].sourceURL
-    // An authored manifest field always wins over the DSL value, so a
-    // consumer who needs Fabric's richer [{name, contact}] author shape
-    // can author authors in fabric.mod.json and leave authors here as
-    // a fallback for the TOML loaders.
+    // Manifest mapping:
+    //   displayName → Fabric `name` / NeoForge & Forge [[mods]].displayName
+    //   description → Fabric `description` / NeoForge & Forge [[mods]].description
+    //   authors     → Fabric `authors` (JSON array) / NeoForge & Forge [[mods]].authors
+    //   repository  → Fabric `contact.sources` / NeoForge & Forge [[mods]].sourceURL
+    //   homepage    → Fabric `contact.homepage` / NeoForge & Forge [[mods]].displayURL
+    //   issues      → Fabric `contact.issues` / NeoForge & Forge issueTrackerURL
+    //   icon        → Fabric `icon` / fallback for NeoForge & Forge logoFile
+    //   logoFile    → NeoForge & Forge [[mods]].logoFile (falls back to icon)
+    // An authored manifest field always wins over the DSL value.
+    displayName.set("Example Mod")
     description.set("Every-Allay-feature multi-loader integration example.")
     authors.set(listOf("Roundaround"))
     repository.set("https://github.com/Roundaround/examplemod")
+    homepage.set("https://github.com/Roundaround/examplemod")
+    issues.set("https://github.com/Roundaround/examplemod/issues")
 
     // Modrinth (SPEC §5.14). projectId is a placeholder slug — real
     // publishing requires `modrinth_token` in gradle.properties. The
