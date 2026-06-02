@@ -1,0 +1,14 @@
+{
+  "block.examplemod.example_block": "Example Block",
+  "examplemod.config.title": "Example Mod — Settings",
+  "examplemod.defaults.gameType.label": "Default game mode",
+  "examplemod.hud.offset.label": "HUD offset",
+  "examplemod.hud.offset.title": "HUD offset",
+  "examplemod.limits.maxEntities.label": "Max entities",
+  "examplemod.modEnabled.label": "Enable mod",
+  "examplemod.ping.button": "Ping",
+  "key.categories.examplemod": "Example Mod",
+  "key.examplemod.ping": "Send Ping",
+  "resourcePack.examplemod.diamond_blocks.description": "Built-in pack demo (Trove). Repaints examplemod:example_block with the diamond texture.",
+  "resourcePack.examplemod.diamond_blocks.name": "Example: Diamond Block override"
+}
