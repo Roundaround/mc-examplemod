@@ -11,8 +11,9 @@ plugins {
 }
 
 // This subproject spells out the forge-axis Trove coords directly. The
-// trove-forge-* artifacts are still TODO upstream — resolution fails
-// today, but the symmetry across all three loaders is intentional.
+// trove-forge-core artifact is published (Maven Local / Roundaround Maven), so
+// the bundle resolves and :forge:build produces a shaded jar like the other two
+// loaders.
 repositories {
     exclusiveContent {
         forRepository { mavenLocal() }
