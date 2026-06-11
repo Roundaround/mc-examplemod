@@ -21,7 +21,7 @@
 //             optional, incompatible, embedded}}         
 //   curseforge.{projectId, dependencies.{required, …}}   
 //   release.{descriptionFile, changelogFile, changelogDir, changelog(...),
-//            versionType, gameVersions, loaders, environment, sourcesJar
+//            versionType, gameVersions, loaders, sourcesJar
 //            (Modrinth/CF), minecraftVersions("a".."b")}
 //   constants — umbrella's `Constants.java` is written into a shared
 //               `{umbrellaBuildDir}/generated/sources/java/constants-common/`
