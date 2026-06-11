@@ -21,7 +21,7 @@
 //             optional, incompatible, embedded}}         
 //   curseforge.{projectId, dependencies.{required, …}}   
 //   release.{descriptionFile, changelogFile, versionType, gameVersions,
-//            loaders, sourcesJar}
+//            loaders, sourcesJar, minecraftVersions("a".."b")}
 //   constants — umbrella's `Constants.java` is written into a shared
 //               `{umbrellaBuildDir}/generated/sources/java/constants-common/`
 //               dir; each loader subproject's main source set adds that
@@ -93,6 +93,10 @@ allay {
         versionType.set("beta")
         descriptionFile.set(file("README.md"))
         sourcesJar.set(true)
+        // Declare the compatible MC span with Kotlin range syntax. Expands to
+        // every release in the window (26.1, 26.1.1, 26.1.2) for platform
+        // game_versions and renders the version title as "… for 26.1-26.1.2 …".
+        minecraftVersions("26.1".."26.1.2")
     }
 
     // Constants (SPEC §4.2 / §5.7 — ). The umbrella's
