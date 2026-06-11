@@ -21,7 +21,8 @@
 //             optional, incompatible, embedded}}         
 //   curseforge.{projectId, dependencies.{required, …}}   
 //   release.{descriptionFile, changelogFile, changelogDir, changelog(...),
-//            versionType, gameVersions, loaders, sourcesJar,
+//            versionType, gameVersions, loaders, sourcesJar (Maven),
+//            uploadSourcesJar (Modrinth/CF, default false),
 //            minecraftVersions("a".."b")}
 //   constants — umbrella's `Constants.java` is written into a shared
 //               `{umbrellaBuildDir}/generated/sources/java/constants-common/`
@@ -93,7 +94,8 @@ allay {
     release {
         versionType.set("beta")
         descriptionFile.set(file("README.md"))
-        sourcesJar.set(true)
+        sourcesJar.set(true)            // sources JAR with the Maven publication
+        // uploadSourcesJar.set(true)   // opt-in: ALSO attach sources to Modrinth/CF (default off)
         // Declare the compatible MC span with Kotlin range syntax. Expands to
         // every release in the window (26.1, 26.1.1, 26.1.2) for platform
         // game_versions and renders the version title as "… for 26.1-26.1.2 …".
