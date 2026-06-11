@@ -20,8 +20,9 @@
 //   modrinth.{projectId, dependencies.{required,
 //             optional, incompatible, embedded}}         
 //   curseforge.{projectId, dependencies.{required, …}}   
-//   release.{descriptionFile, changelogFile, changelog(...), versionType,
-//            gameVersions, loaders, sourcesJar, minecraftVersions("a".."b")}
+//   release.{descriptionFile, changelogFile, changelogDir, changelog(...),
+//            versionType, gameVersions, loaders, sourcesJar,
+//            minecraftVersions("a".."b")}
 //   constants — umbrella's `Constants.java` is written into a shared
 //               `{umbrellaBuildDir}/generated/sources/java/constants-common/`
 //               dir; each loader subproject's main source set adds that
