@@ -1,19 +1,16 @@
 package com.example.examplemod.neoforge;
 
-import com.example.examplemod.client.ExampleKeyBindings;
-import com.example.examplemod.client.ExampleModConfigScreen;
-import com.example.examplemod.client.ExampleScreenOverlay;
 import com.example.examplemod.config.ExampleModConfig;
 import com.example.examplemod.neoforge.content.NeoForgeBlocks;
 import com.example.examplemod.network.ExampleNetworking;
 import com.example.examplemod.platform.PlatformBanner;
 import com.example.examplemod.resource.ExampleResourcePacks;
 import me.roundaround.trove.neoforge.TroveNeoForge;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.fml.loading.FMLEnvironment;
 
 // NeoForge 26.1+ entry point. FML discovers it by class-scanning for
 // @Mod at runtime; the constructor runs at mod load. The two-arg shape
@@ -48,20 +45,14 @@ public final class NeoForgeMod {
         // hook. This is the canonical NeoForge registration pattern.
         NeoForgeBlocks.register(modBus);
 
-        // Subscribing FMLClientSetupEvent on the mod bus is the typical
-        // "client-side ready" hook; the body is empty here because the
-        // scaffold has no client setup work — it just demonstrates the
-        // wiring path.
-        modBus.addListener(FMLClientSetupEvent.class, event -> {
-            ExampleKeyBindings.register();
-            ExampleScreenOverlay.register();
-        });
-
-        // Wire the config screen into the mods-list config button.
-        // NeoForge looks up IConfigScreenFactory via ModContainer's
-        // extension-point registry; the lambda matches the SAM
-        // (modContainer, parent) -> Screen.
-        container.registerExtensionPoint(IConfigScreenFactory.class,
-                (modContainer, parent) -> new ExampleModConfigScreen(parent));
+        // Client setup (keybindings, screen overlay, config-screen factory) is gated behind
+        // Dist.CLIENT and lives in NeoForgeClient. It MUST be a separate class, not an inline
+        // `if (Dist.CLIENT)` block: the config-screen factory lambda's descriptor references the
+        // stripped client class `Screen`, and FML links this @Mod class (reflecting its
+        // constructors) on the dedicated server — an inline lambda would still crash it at
+        // mod construction. See NeoForgeClient for the full explanation.
+        if (FMLEnvironment.getDist() == Dist.CLIENT) {
+            NeoForgeClient.init(modBus, container);
+        }
     }
 }

@@ -1,17 +1,13 @@
 package com.example.examplemod.forge;
 
-import com.example.examplemod.client.ExampleKeyBindings;
-import com.example.examplemod.client.ExampleModConfigScreen;
-import com.example.examplemod.client.ExampleScreenOverlay;
 import com.example.examplemod.config.ExampleModConfig;
 import com.example.examplemod.forge.content.ForgeBlocks;
 import com.example.examplemod.network.ExampleNetworking;
 import com.example.examplemod.resource.ExampleResourcePacks;
 import me.roundaround.trove.forge.TroveForge;
-import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 
 // Forge 26.1+ entry point. Discovered by FML via META-INF/mods.toml; the
 // constructor runs at mod load.
@@ -48,24 +44,13 @@ public final class ForgeMod {
         // BusGroup-keyed instead of IEventBus-keyed.
         ForgeBlocks.register(context.getModBusGroup());
 
-        // Subscribing FMLClientSetupEvent on the mod bus is the typical
-        // "client-side ready" hook; the body is empty because the
-        // scaffold has no client setup work — it just demonstrates wiring.
-        FMLClientSetupEvent.getBus(context.getModBusGroup())
-                .addListener(event -> {
-                    ExampleKeyBindings.register();
-                    ExampleScreenOverlay.register();
-                });
-
-        // Wire the config screen into the mods-list config button.
-        // Forge looks up ConfigScreenHandler.ConfigScreenFactory via
-        // ModContainer's extension-point registry. The Supplier shape
-        // (vs NeoForge's direct lambda) is Forge's `registerExtensionPoint(
-        // Class, Supplier<T>)` requirement — extension instances are
-        // instantiated lazily.
-        context.getContainer().registerExtensionPoint(
-                ConfigScreenHandler.ConfigScreenFactory.class,
-                () -> new ConfigScreenHandler.ConfigScreenFactory(
-                        (mc, parent) -> new ExampleModConfigScreen(parent)));
+        // Client setup (keybindings, screen overlay, config-screen factory) is gated behind
+        // FMLEnvironment.dist.isClient() and lives in ForgeClient. It MUST be a separate class,
+        // not an inline gate: the config-factory lambda's descriptor references the stripped
+        // client classes Minecraft + Screen, and FML links this @Mod class (reflecting its
+        // constructor) on the dedicated server. See ForgeClient for the full explanation.
+        if (FMLEnvironment.dist.isClient()) {
+            ForgeClient.init(context);
+        }
     }
 }
