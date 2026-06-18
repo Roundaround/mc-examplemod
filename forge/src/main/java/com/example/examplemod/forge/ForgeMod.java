@@ -44,11 +44,8 @@ public final class ForgeMod {
         // BusGroup-keyed instead of IEventBus-keyed.
         ForgeBlocks.register(context.getModBusGroup());
 
-        // Client setup (keybindings, screen overlay, config-screen factory) is gated behind
-        // FMLEnvironment.dist.isClient() and lives in ForgeClient. It MUST be a separate class,
-        // not an inline gate: the config-factory lambda's descriptor references the stripped
-        // client classes Minecraft + Screen, and FML links this @Mod class (reflecting its
-        // constructor) on the dedicated server. See ForgeClient for the full explanation.
+        // Client setup lives in ForgeClient (a separate class, not inline) so the dedicated
+        // server never links its client classes.
         if (FMLEnvironment.dist.isClient()) {
             ForgeClient.init(context);
         }

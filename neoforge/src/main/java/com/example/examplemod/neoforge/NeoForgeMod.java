@@ -45,12 +45,8 @@ public final class NeoForgeMod {
         // hook. This is the canonical NeoForge registration pattern.
         NeoForgeBlocks.register(modBus);
 
-        // Client setup (keybindings, screen overlay, config-screen factory) is gated behind
-        // Dist.CLIENT and lives in NeoForgeClient. It MUST be a separate class, not an inline
-        // `if (Dist.CLIENT)` block: the config-screen factory lambda's descriptor references the
-        // stripped client class `Screen`, and FML links this @Mod class (reflecting its
-        // constructors) on the dedicated server — an inline lambda would still crash it at
-        // mod construction. See NeoForgeClient for the full explanation.
+        // Client setup lives in NeoForgeClient (a separate class, not inline) so the dedicated
+        // server never links its client classes.
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             NeoForgeClient.init(modBus, container);
         }
