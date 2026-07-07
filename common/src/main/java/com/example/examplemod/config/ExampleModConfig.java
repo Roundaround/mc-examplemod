@@ -4,10 +4,12 @@ import me.roundaround.trove.config.ConfigPath;
 import me.roundaround.trove.config.manage.ModConfigImpl;
 import me.roundaround.trove.config.manage.store.GameScopedFileStore;
 import me.roundaround.trove.config.option.BooleanConfigOption;
+import me.roundaround.trove.config.option.ColorConfigOption;
 import me.roundaround.trove.config.option.EnumConfigOption;
 import me.roundaround.trove.config.option.IntConfigOption;
 import me.roundaround.trove.config.option.PositionConfigOption;
 import me.roundaround.trove.config.value.GameType;
+import me.roundaround.trove.util.Color;
 
 import java.util.List;
 
@@ -28,6 +30,7 @@ public final class ExampleModConfig extends ModConfigImpl implements GameScopedF
     public final IntConfigOption maxEntities;
     public final EnumConfigOption<GameType> defaultGameType;
     public final PositionConfigOption hudOffset;
+    public final ColorConfigOption hudColor;
 
     private ExampleModConfig() {
         super("examplemod");
@@ -50,6 +53,12 @@ public final class ExampleModConfig extends ModConfigImpl implements GameScopedF
 
         this.hudOffset = PositionConfigOption.builder(ConfigPath.of("hud", "offset"))
                 .build();
+
+        // Trove 1.5.0's color option: hex-serialized, edited inline or via the
+        // picker sub-screen (ColorControl ships as a Trove default control).
+        this.hudColor = ColorConfigOption.builder(ConfigPath.of("hud", "color"))
+                .setDefaultValue(Color.ofRgb(0x55FF55))
+                .build();
     }
 
     @Override
@@ -58,5 +67,6 @@ public final class ExampleModConfig extends ModConfigImpl implements GameScopedF
         register(this.maxEntities);
         register(this.defaultGameType);
         register(this.hudOffset);
+        register(this.hudColor);
     }
 }

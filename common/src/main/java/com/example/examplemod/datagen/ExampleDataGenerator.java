@@ -63,10 +63,14 @@ public final class ExampleDataGenerator implements AllayDataGenerator {
             builder.add("examplemod.config.title", "Example Mod — Settings");
 
             builder.add("examplemod.modEnabled.label", "Enable mod");
+            builder.add("examplemod.limits.title", "Limits");
             builder.add("examplemod.limits.maxEntities.label", "Max entities");
+            builder.add("examplemod.defaults.title", "Defaults");
             builder.add("examplemod.defaults.gameType.label", "Default game mode");
+            builder.add("examplemod.hud.title", "HUD");
             builder.add("examplemod.hud.offset.label", "HUD offset");
             builder.add("examplemod.hud.offset.title", "HUD offset");
+            builder.add("examplemod.hud.color.label", "HUD color");
 
             builder.add("key.categories.examplemod", "Example Mod");
             builder.add("key.examplemod.ping", "Send Ping");
