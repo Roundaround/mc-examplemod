@@ -31,7 +31,7 @@ repositories {
 // gui, config-gui) is loader-neutral and spelled once. See
 // ../fabric/build.gradle.kts for the full rationale.
 dependencies {
-    "libBundle"(platform("me.roundaround:trove-bom:1.0.0+26.1"))
+    "libBundle"(platform("me.roundaround:trove-bom:1.5.0+26.2"))
     "libBundle"("me.roundaround:trove-neoforge-core")
     "libBundle"("me.roundaround:trove-config-gui")
     "libBundle"("me.roundaround:trove-network")
@@ -39,6 +39,11 @@ dependencies {
     // launch is driven from the Fabric subproject; this dep keeps the
     // datagen surface available + shaded on every loader.
     "libBundle"("me.roundaround:trove-datagen")
+
+    // Game-test framework: gametest-scope only (never libBundle) — Allay
+    // shades it into a separate relocated test mod staged for the test runs.
+    "gametestImplementation"(platform("me.roundaround:trove-bom:1.5.0+26.2"))
+    "gametestImplementation"("me.roundaround:trove-neoforge-gametest")
 }
 
 // Mirror the shared datagen output dir so this loader's JAR packages the

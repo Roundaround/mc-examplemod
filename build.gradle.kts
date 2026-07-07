@@ -94,15 +94,14 @@ allay {
         versionType.set("beta")
         descriptionFile.set(file("README.md"))
         sourcesJar.set(true)           // also upload sources to Modrinth/CF (Maven always ships them)
-        // Declare the compatible MC span with Kotlin range syntax. Expands to
-        // every release in the window (26.1, 26.1.1, 26.1.2) for platform
-        // game_versions and renders the version title as "… for 26.1-26.1.2 …".
-        minecraftVersions("26.1".."26.1.2")
+        // Declare the compatible MC span with Kotlin range syntax. A single
+        // version collapses to just "26.2" for platform game_versions and
+        // renders the version title as "… for 26.2 …".
+        minecraftVersions("26.2")
         // Inline changelog — each entry becomes a markdown bullet on the
         // Modrinth/CurseForge version page. Wins over changelogFile if both set.
         changelog(
-            "Ported the integration example to the new Allay publish DSL",
-            "Demonstrate multi-MC + multi-loader + inline changelog",
+            "Update to Minecraft 26.2",
         )
     }
 
