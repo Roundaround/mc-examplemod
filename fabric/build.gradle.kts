@@ -71,7 +71,7 @@ allay {
 // config, gui, observables, common; config → common, observables; gui →
 // common; core → common) flows from the published POMs.
 dependencies {
-    "libBundle"(platform("me.roundaround:trove-bom:1.5.0+26.2"))
+    "libBundle"(platform("me.roundaround:trove-bom:1.6.0+26.3"))
     "libBundle"("me.roundaround:trove-fabric-core")
     "libBundle"("me.roundaround:trove-config-gui")
     "libBundle"("me.roundaround:trove-network")
@@ -83,7 +83,7 @@ dependencies {
 
     // Game-test framework: gametest-scope only (never libBundle) — Allay
     // shades it into a separate relocated test mod staged for the test runs.
-    "gametestImplementation"(platform("me.roundaround:trove-bom:1.5.0+26.2"))
+    "gametestImplementation"(platform("me.roundaround:trove-bom:1.6.0+26.3"))
     "gametestImplementation"("me.roundaround:trove-fabric-gametest")
 }
 
