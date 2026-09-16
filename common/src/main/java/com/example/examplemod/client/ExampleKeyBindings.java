@@ -7,12 +7,13 @@ import me.roundaround.trove.event.ClientLifecycle;
 import me.roundaround.trove.network.TroveNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import org.lwjgl.glfw.GLFW;
 
 public final class ExampleKeyBindings {
     private static final KeyMapping PING = KeyBindings.register(new KeyMapping(
             "key.examplemod.ping",
-            InputConstants.Type.KEYBOARD,
-            InputConstants.KEY_P,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_P,
             KeyMapping.Category.MISC));
 
     private ExampleKeyBindings() {
