@@ -7,12 +7,11 @@
 # Client game tests are NOT run here — they need a real window. They stay a
 # maintainer step (see allay/scripts/maintainer-smoke.md).
 #
-# Allay and Trove are checked out alongside and published to Maven Local rather
-# than resolved from maven.rnda.dev, so a stack-wide change can be validated
-# end-to-end before anything is released.
+# Allay and Trove are resolved from maven.rnda.dev exactly as a third-party
+# consumer would — no cross-repo checkouts, no token. The cost is a hard
+# dependency: this job cannot pass until BOTH are published.
 #
-# Secrets (only needed while the repos are private):
-#   CI_TOKEN  a token with read:repository, for the cross-repo checkouts.
+# No secrets.
 #
 # ACTION POLICY: actions/checkout is the only action used, pinned by commit SHA.
 # The Gitea runner's go-git cannot read some action repos' packfiles ("Unable to
@@ -30,28 +29,16 @@ on:
 permissions:
   contents: read
 
+env:
+  # The published Allay this branch builds against. Trove's version
+  # comes from the per-loader build.gradle.kts BOM pin.
+  ALLAY_ARGS: "-Pallay_version=0.1.0 -Pallay_plugin_maven_local=false"
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          path: examplemod
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          repository: Roundaround/allay
-          token: ${{ secrets.CI_TOKEN }}
-          path: allay
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          repository: Roundaround/trove
-          token: ${{ secrets.CI_TOKEN }}
-          # Trove's branch layout mirrors this repo's: main carries the newest
-          # Minecraft line, older lines live on a branch named for the version.
-          # On a pull request ref_name is the merge ref, so fall back to the
-          # target branch.
-          ref: ${{ gitea.base_ref || gitea.ref_name }}
-          path: trove
       # actions/setup-java does not resolve on the Gitea runner — go-git reports
       # "unsupported object type" reading that repo's packfile, while
       # actions/checkout from the same cache resolves fine. Pulling the JDKs
@@ -72,26 +59,21 @@ jobs:
           echo "JAVA_HOME=$HOME/jdks/25" >> "$GITHUB_ENV"
           echo "$HOME/jdks/25/bin" >> "$GITHUB_PATH"
           echo "GRADLE_OPTS=-Dorg.gradle.java.installations.paths=$HOME/jdks/17,$HOME/jdks/25" >> "$GITHUB_ENV"
-      - name: Publish Allay to Maven Local
-        run: ./allay/gradlew -p allay :plugin:publishToMavenLocal --warning-mode=fail
-      - name: Publish Trove to Maven Local
-        run: ./trove/gradlew -p trove publishToMavenLocal --warning-mode=fail
       - name: Build every loader subproject
-        run: ./examplemod/gradlew -p examplemod build --configuration-cache --warning-mode=fail
+        run: ./gradlew build --configuration-cache --warning-mode=fail $ALLAY_ARGS
       # Generated resources are committed. Re-running the generator must produce
       # no diff — if it does, either the generator changed or someone hand-edited
       # the output.
       - name: Data generation is reproducible
         run: |
-          ./examplemod/gradlew -p examplemod runData --warning-mode=fail
-          cd examplemod
+          ./gradlew runData --warning-mode=fail $ALLAY_ARGS
           if ! git diff --quiet; then
             echo "runData produced a diff against committed output:" >&2
             git diff --stat >&2
             exit 1
           fi
       - name: Server game tests
-        run: ./examplemod/gradlew -p examplemod runServerGameTests --warning-mode=fail
+        run: ./gradlew runServerGameTests --warning-mode=fail $ALLAY_ARGS
       - name: Reports
         if: failure()
         run: |
