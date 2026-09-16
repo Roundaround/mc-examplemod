@@ -17,8 +17,18 @@ plugins {
 // locally-published version always wins). Trove 1.6.0+26.3 must be
 // present in Maven Local for the bundle to resolve — see ../trove.
 repositories {
+    // Maven Local first so a locally-published Trove wins during development,
+    // then the release repo so CI (and anyone else) can resolve without one.
+    // exclusiveContent keeps both from serving anything but Trove, and keeps
+    // anything else from serving Trove.
     exclusiveContent {
-        forRepository { mavenLocal() }
+        forRepositories(
+            mavenLocal(),
+            maven {
+                name = "RoundaroundMaven"
+                url = uri("https://maven.rnda.dev/releases/")
+            }
+        )
         filter { includeModuleByRegex("me\\.roundaround", "trove(-.+)?") }
     }
 }
