@@ -1,0 +1,89 @@
+# examplemod is the runtime gate for the stack: it is the first place an Allay or
+# Trove change is exercised against a real game. Every push and pull request
+# builds every loader subproject that exists on this branch, re-runs data
+# generation and asserts it is byte-identical to what is committed, then boots a
+# real dedicated server and runs the @ServerGameTest suite.
+#
+# Client game tests are NOT run here — they need a real window. They stay a
+# maintainer step (see allay/scripts/maintainer-smoke.md).
+#
+# Allay and Trove are checked out alongside and published to Maven Local rather
+# than resolved from maven.rnda.dev, so a stack-wide change can be validated
+# end-to-end before anything is released.
+#
+# Secrets (only needed while the repos are private):
+#   CI_TOKEN  a token with read:repository, for the cross-repo checkouts.
+name: CI
+on:
+  push:
+    branches: [main, "26.1", "26.2", "26.3"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: examplemod
+      - uses: actions/checkout@v4
+        with:
+          repository: Roundaround/allay
+          token: ${{ secrets.CI_TOKEN }}
+          path: allay
+      - uses: actions/checkout@v4
+        with:
+          repository: Roundaround/trove
+          token: ${{ secrets.CI_TOKEN }}
+          # Trove's branch layout mirrors this repo's: main carries the newest
+          # Minecraft line, older lines live on a branch named for the version.
+          # On a pull request ref_name is the merge ref, so fall back to the
+          # target branch.
+          ref: ${{ github.base_ref || github.ref_name }}
+          path: trove
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            25
+      - uses: gradle/actions/setup-gradle@v4
+      - id: mc
+        run: echo "version=$(grep -oP '^minecraft_version=\K.*' examplemod/gradle.properties)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/allay
+          key: allay-game-${{ steps.mc.outputs.version }}
+      - name: Publish Allay to Maven Local
+        run: ./allay/gradlew -p allay :plugin:publishToMavenLocal --warning-mode=fail
+      - name: Publish Trove to Maven Local
+        run: ./trove/gradlew -p trove publishToMavenLocal --warning-mode=fail
+      - name: Build every loader subproject
+        run: ./examplemod/gradlew -p examplemod build --configuration-cache --warning-mode=fail
+      # Generated resources are committed. Re-running the generator must produce
+      # no diff — if it does, either the generator changed or someone hand-edited
+      # the output.
+      - name: Data generation is reproducible
+        run: |
+          ./examplemod/gradlew -p examplemod runData --warning-mode=fail
+          cd examplemod
+          if ! git diff --quiet; then
+            echo "runData produced a diff against committed output:" >&2
+            git diff --stat >&2
+            exit 1
+          fi
+      - name: Server game tests
+        run: ./examplemod/gradlew -p examplemod runServerGameTests --warning-mode=fail
+      - name: Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: examplemod-reports
+          path: |
+            examplemod/**/build/reports/
+            examplemod/**/run/gametest/
+          if-no-files-found: ignore
