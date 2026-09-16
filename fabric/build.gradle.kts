@@ -14,7 +14,7 @@ plugins {
 // retired `library.local` flag is gone — exclusiveContent restricts
 // mavenLocal to me.roundaround:trove-* (so it doesn't shadow other
 // deps) and prevents other repos from serving those coords (so the
-// locally-published version always wins). Trove 1.6.0+26.3 must be
+// locally-published version always wins). Trove 1.6.0+26.1 must be
 // present in Maven Local for the bundle to resolve — see ../trove.
 repositories {
     exclusiveContent {
@@ -51,7 +51,7 @@ allay {
 
 // Per-module Trove deps on the literal `libBundle` configuration Allay
 // always creates. BOM-managed: the platform() dep pins every module at
-// 1.6.0+26.3 via its <dependencyManagement> block (the version published to
+// 1.6.0+26.1 via its <dependencyManagement> block (the version published to
 // Maven Local by the trove dev build; examplemod's old 5.0.0 pin was stale).
 //
 // After TR-017 (workspace TASKS.md, follow-on to TR-003), Trove ships a
@@ -71,19 +71,18 @@ allay {
 // config, gui, observables, common; config → common, observables; gui →
 // common; core → common) flows from the published POMs.
 dependencies {
-    "libBundle"(platform("me.roundaround:trove-bom:1.6.0+26.3"))
+    "libBundle"(platform("me.roundaround:trove-bom:1.6.0+26.1"))
     "libBundle"("me.roundaround:trove-fabric-core")
     "libBundle"("me.roundaround:trove-config-gui")
     "libBundle"("me.roundaround:trove-network")
     // trove-datagen ships the loader-neutral @DataGen surface
     // (AllayDataGenerator / AllayLanguageProvider). BOM-pinned at
-    // 1.6.0+26.3; on the libBundle classpath so the `runData` launcher can
+    // 1.6.0+26.1; on the libBundle classpath so the `runData` launcher can
     // load it and so the shaded surface is folded into the consumer JAR.
     "libBundle"("me.roundaround:trove-datagen")
-
     // Game-test framework: gametest-scope only (never libBundle) — Allay
     // shades it into a separate relocated test mod staged for the test runs.
-    "gametestImplementation"(platform("me.roundaround:trove-bom:1.6.0+26.3"))
+    "gametestImplementation"(platform("me.roundaround:trove-bom:1.6.0+26.1"))
     "gametestImplementation"("me.roundaround:trove-fabric-gametest")
 }
 
