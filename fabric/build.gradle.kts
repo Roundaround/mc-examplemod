@@ -14,7 +14,7 @@ plugins {
 // retired `library.local` flag is gone — exclusiveContent restricts
 // mavenLocal to me.roundaround:trove-* (so it doesn't shadow other
 // deps) and prevents other repos from serving those coords (so the
-// locally-published version always wins). Trove 1.5.0+26.2 must be
+// locally-published version always wins). Trove 1.6.0+26.3 must be
 // present in Maven Local for the bundle to resolve — see ../trove.
 repositories {
     exclusiveContent {
@@ -38,7 +38,7 @@ allay {
         }
     }
 
-    // Loader-neutral data generation (SPEC datagen feature). Point the
+    // Loader-neutral data generation. Point the
     // output at the SHARED common dir so a single `:fabric:runData`
     // produces assets every loader packages — Allay adds outputDir as a
     // `main` resources srcDir on each subproject that sets it (see the
@@ -51,7 +51,7 @@ allay {
 
 // Per-module Trove deps on the literal `libBundle` configuration Allay
 // always creates. BOM-managed: the platform() dep pins every module at
-// 1.5.0+26.2 via its <dependencyManagement> block (the version published to
+// 1.6.0+26.3 via its <dependencyManagement> block (the version published to
 // Maven Local by the trove dev build; examplemod's old 5.0.0 pin was stale).
 //
 // After TR-017 (workspace TASKS.md, follow-on to TR-003), Trove ships a
@@ -77,7 +77,7 @@ dependencies {
     "libBundle"("me.roundaround:trove-network")
     // trove-datagen ships the loader-neutral @DataGen surface
     // (AllayDataGenerator / AllayLanguageProvider). BOM-pinned at
-    // 1.5.0+26.2; on the libBundle classpath so the `runData` launcher can
+    // 1.6.0+26.3; on the libBundle classpath so the `runData` launcher can
     // load it and so the shaded surface is folded into the consumer JAR.
     "libBundle"("me.roundaround:trove-datagen")
 
@@ -87,7 +87,7 @@ dependencies {
     "gametestImplementation"("me.roundaround:trove-fabric-gametest")
 }
 
-// PrepareDevWorld customization (SPEC §5.11). Demonstrates the no-DSL
+// PrepareDevWorld customization. Demonstrates the no-DSL
 // property override path — `tasks.named<PrepareDevWorldTask>(...) { ... }`
 // is the documented surface.
 tasks.named<PrepareDevWorldTask>("prepareDevWorld") {

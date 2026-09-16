@@ -18,7 +18,7 @@ examplemod/
                              #   flow into every loader subproject via Property
                              #   convention inheritance
   gradle.properties          # shared identity hoisted in : group_id, mod_id, mod_version,
-                             #   minecraft_version, library_id — visible to every loader subproject
+                             #   minecraft_version — visible to every loader subproject
                              #   via AllayProperties' subproject→root fallback
   common/                    # loader-agnostic source, src-merged into each loader project
     src/main/{java,resources}/
@@ -46,25 +46,6 @@ Each loader's `runClient` launches the dev game (needs OpenGL on the host):
 ```
 
 The first invocation pulls down ~100 MB of Mojang artifacts (game JAR, libraries, asset index, asset objects); subsequent runs are cheap.
-
-## Status (per CONTINUATION.md C-section)
-
-- [x] **C1** — multi-loader scaffold (this commit).
-- [x] **C2** — every Allay DSL surface wired on each loader (variants, constants, annotations, modrinth, curseforge, release, prepareDevWorld). Common code carries 3 mixins + 1 injected interface; the four `@Entrypoint(MAIN/CLIENT/SERVER/PRE_LAUNCH)` lifecycle classes + `ModMenuIntegration` (`@Entrypoint(MOD_MENU)`) live under `fabric/src/` because the non-MAIN slots have no FML manifest analog. On NeoForge the `@Mod("examplemod")` class on `NeoForgeMod` is auto-recognized as the MAIN entrypoint (Allay folds every `@Mod`-annotated class FQN into the `main` bucket and validates that exactly one such class exists with a value matching `mod_id`), so `processAnnotations` reports `5 entrypoints, 3 mixins, 1 injected interfaces` on Fabric and `1 entrypoints, 3 mixins, 1 injected interfaces` on NeoForge (the count is the size of the `main` bucket — pre-`@Mod`-recognition this said `0 entrypoints`). Forge is on the same footing: `processAnnotations` reports `1 entrypoints, 3 mixins, 1 injected interfaces` (its `@Mod("examplemod")` class on `ForgeMod` is the MAIN bucket), `:forge:compileJava` and `:forge:build` both pass, and Allay resolves the artifact cleanly (`net.minecraftforge:forge:26.1-62.0.9` and `26.1.2-64.0.8`, listed on https://files.minecraftforge.net/).
-- [x] **C3** — Trove bundled via Allay's slim DSL on all three loaders, per the A1–A6 surface that shipped in `allay/main` 2026-05-12. The contract is now spread across three files per loader:
-  - Root `gradle.properties` (hoisted in ): `library_id=me.roundaround:trove` — Allay reads this at plugin-apply and creates the `troveBundle` configuration. Every loader subproject sees the value via AllayProperties' subproject→root fallback, so the key lives in one place instead of three.
-  - Root `build.gradle.kts` `allay { library { ... } }` (hoisted in DSL phase): `version.set("1.0.0")` + `perLoader.set(true)` declared once on the umbrella. Each loader subproject's `AllayExtension` inherits both Properties via `Property.convention(parentProvider)` at plugin-apply, so neither per-loader build file re-declares them.
-  - `build.gradle.kts` top-level `dependencies { "troveBundle"("me.roundaround:trove-config-gui"); "troveBundle"("me.roundaround:trove-network") }`. Transitive closure (config → core, observables; config-gui → config, gui, observables) flows from each module's published POM per Trove SPEC §3.4.
-  - `build.gradle.kts` top-level `repositories { exclusiveContent { forRepository { mavenLocal() }; filter { includeModuleByRegex("me\\.roundaround", "trove(-.+)?") } } }` — repository selection moved to the consumer in A5, scoped to Trove coords so it doesn't shadow other deps.
-
-  ExampleModConfig (4 option types) + ExampleModConfigScreen + Fabric ModMenuIntegration in source. The four C3 bundling contracts were verified on Fabric (244 relocated classes) and NeoForge (203 relocated classes) under the predecessor DSL: relocated namespace, merged lang (70 keys, zero unexpanded `${modId}`), rewritten mixin configs (consumer + Trove originals), library FMJs stripped. The Forge axis now resolves and bundles too: `trove-forge-core` is published, and `:forge:build` shades Trove into the consumer namespace exactly like the other two loaders.
-- [~] **C4** — partial. The OpenGL-required `runClient` launches are maintainer-only smoke tests (this scaffold can't run them from CI / a headless inspection session), but the surrounding task wiring is fully validated:
-  - **`:fabric:variantJars`** produces `examplemod-0.1.0+26.1-{ALPHA,BETA}.jar` under `build/variants/`. `javap` on the extracted `Constants.class` from each variant confirms `ACTIVE_VARIANT` initializer rewritten to the matching enum case (`Variant.BASE` / `Variant.ALPHA` / `Variant.BETA`).
-  - **`:fabric:updateInterfaceInjections`** scans 19 source files, resolves `Mountable -> [GameEntity]`, and writes `custom.loom:injected_interfaces` into the source `fabric.mod.json`.
-  - **`:neoforge:updateInterfaceInjections`** does the symmetric NeoForge-side work: appends `interfaceInjections = "META-INF/interface_injections.json"` to the `[[mods]]` table and writes the sidecar JSON.
-  - **`:fabric:runClient`** task config inspected via probe init script — `mainClass = net.fabricmc.loader.impl.launch.knot.KnotClient`, JVM args + `-Dfabric.development=true` + native lib path, standard Mojang launcher program-arg shape, deps wired to `assemble`/`fetchAssets`/`extractNatives`.
-  - **`:neoforge:runClient`** task config — `mainClass = net.neoforged.fml.startup.Client`, JVM args include the four FML flags pulled from userdev `runs.client.jvmArgs` (`--enable-native-access`, two `--add-opens`/`--add-exports`, `--sun-misc-unsafe-memory-access`), program args `--version 26.1.2.41-beta --assetIndex {resolved-from-metadata} --assetsDir {abs-path}` from userdev `runs.client.args`, `MOD_CLASSES` env var wired via the named `EnvVarCallable` for `{source_roots}` substitution at task time.
-  - **`:forge:build`** compiles and shades like the other two loaders (`net.minecraftforge:forge:26.1-62.0.9`); `:forge:runClient` is the same maintainer-only OpenGL smoke as the others.
 
 ## Per-loader registry: `examplemod:example_block`
 
@@ -152,7 +133,7 @@ After a build each loader subproject carries two generated source roots:
   directly.
 - `build/generated/sources/java/bundle-info/me/roundaround/trove/gen/BundleInfo.java`
   — the **library-side** identity class. Lives in *Trove's* namespace and only exists
-  because this consumer opts into bundling a library (`troveBundle(...)`). Allay's
+  because this consumer opts into bundling a library (`libBundle(...)`). Allay's
   `generateBundleInfo` task emits it with the same consumer identity fields, so that
   Trove's compiled code can read them at runtime.
 
@@ -165,27 +146,17 @@ The two classes serve complementary roles, not duplicate ones:
 | Why it exists | Compile-time access to identity + user-defined constants | The library is built **standalone** (no consumer exists yet at library-publish time), so its source code cannot reference a consumer class by name. The library reads its own `BundleInfo` stub at compile time; Shadow's Phase 11e relocation rewrites the FQN at consumer-build time so the bytecode resolves to the consumer-specific copy at runtime. |
 | Loader info? | Yes — `LOADER` + `LOADER_VERSION` (per-loader value) | No — the library declares its loader axis at its own publish coordinates |
 
-See Allay's `GenerateBundleInfoTask` / `GenerateConstantsTask` javadocs and Allay SPEC §5.7 for the full design rationale.
+See Allay's `GenerateBundleInfoTask` / `GenerateConstantsTask` javadocs for the full design rationale.
 
-## Forge status
+## Loader coverage
 
-Forge is a first-class loader here, on the same footing as Fabric and NeoForge.
-`net.minecraftforge:forge:26.1-62.0.9` (and `26.1.2-64.0.8`) is published and
-resolves cleanly — Allay's `LoaderProfile` auto-prefixes `minecraft_version-`
-for the Forge coord, so `loader_version` stays the plain Forge component (e.g.
-`62.0.9`). `trove-forge-core` is published too, so `libBundle` resolves and the
-shade step relocates Trove into the consumer namespace.
+This branch targets Minecraft 26.3 and builds on **Fabric only**, because neither
+NeoForge nor Forge has shipped a 26.3 build yet. The `neoforge/` and `forge/`
+subprojects stay in-tree and re-enter `settings.gradle.kts` the moment upstream
+catches up — the mod's own code is unchanged either way, which is the point of
+the loader-neutral surface.
 
-`ForgeMod.java` / `ForgeBlocks.java` target the real Forge 26.1 API:
-
-- The `@Mod("examplemod")` constructor takes `(FMLJavaModLoadingContext context)`;
-  the mod bus is reached via `context.getModBusGroup()`. The bootstrap call
-  `TroveForge.bootstrap(context)` matches Trove's Forge core signature.
-- Registration uses `DeferredRegister.create(ForgeRegistries.BLOCKS/.ITEMS, ns)`
-  + `RegistryObject<T>`, bound with `DeferredRegister.register(BusGroup)`.
-- Events use each type's static `BUS` field (`BuildCreativeModeTabContentsEvent.BUS`)
-  or `Event.getBus(busGroup)` for mod-bus-scoped events (`FMLClientSetupEvent`).
-
-`:forge:compileJava`, `:forge:processAnnotations`
-(`1 entrypoints, 3 mixins, 1 injected interfaces`), and `:forge:build` all pass;
-`:forge:runClient` is the same maintainer-only OpenGL smoke as the others.
+The `26.2` and `26.1` branches build on all three loaders and are the place to
+look for a worked tri-loader example. This mirrors Trove's own support matrix; a
+Minecraft line ships with whichever loaders have a build for it rather than
+waiting for the slowest one.

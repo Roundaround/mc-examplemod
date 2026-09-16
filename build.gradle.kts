@@ -42,8 +42,8 @@
 // Dependency-set inheritance is *additive*: umbrella's
 // `required("fabric-api")` and a loader's `required("modmenu")` merge
 // to `[fabric-api, modmenu]` rather than the loader's value
-// replacing the umbrella's. See SPEC §4.0 for the addAll-vs-convention
-// implementation note.
+// replacing the umbrella's. See Allay's ExtensionsConfigurator for the
+// addAll-vs-convention implementation note.
 
 plugins {
     id("me.roundaround.allay")
@@ -69,7 +69,7 @@ allay {
     homepage.set("https://github.com/Roundaround/examplemod")
     issues.set("https://github.com/Roundaround/examplemod/issues")
 
-    // Modrinth (SPEC §5.14). projectId is a placeholder slug — real
+    // Modrinth. projectId is a placeholder slug — real
     // publishing requires `modrinth_token` in gradle.properties. The
     // dependency sets now inherit additively, so the umbrella can declare deps
     // shared across all three loaders and per-loader subprojects can
@@ -80,13 +80,13 @@ allay {
         projectId.set("examplemod")
     }
 
-    // CurseForge (SPEC §5.14). projectId left UNSET → silent skip per
-    // SPEC §5.14; uncomment when a real CF project ID is in hand.
+    // CurseForge. projectId left UNSET → silent skip; uncomment when a
+    // real CF project ID is in hand.
     curseforge {
         // projectId.set(0)
     }
 
-    // Release metadata (SPEC §4.8). Description / changelog files
+    // Release metadata. Description / changelog files
     // referenced here drive Modrinth / CurseForge page rendering at
     // publishMod time. All six release fields are managed Properties,
     // so the umbrella's values flow into every loader subproject.
@@ -95,17 +95,17 @@ allay {
         descriptionFile.set(file("README.md"))
         sourcesJar.set(true)           // also upload sources to Modrinth/CF (Maven always ships them)
         // Declare the compatible MC span with Kotlin range syntax. A single
-        // version collapses to just "26.2" for platform game_versions and
-        // renders the version title as "… for 26.2 …".
-        minecraftVersions("26.2")
+        // version collapses to just "26.3" for platform game_versions and
+        // renders the version title as "… for 26.3 …".
+        minecraftVersions("26.3")
         // Inline changelog — each entry becomes a markdown bullet on the
         // Modrinth/CurseForge version page. Wins over changelogFile if both set.
         changelog(
-            "Update to Minecraft 26.2",
+            "Update to Minecraft 26.3",
         )
     }
 
-    // Constants (SPEC §4.2 / §5.7 — ). The umbrella's
+    // Constants. The umbrella's
     // generateConstants writes a single `Constants` class with these
     // shared fields into `{umbrellaBuildDir}/generated/sources/java/
     // constants-common/`; each loader subproject's main source set

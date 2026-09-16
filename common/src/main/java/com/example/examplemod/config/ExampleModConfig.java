@@ -13,7 +13,7 @@ import me.roundaround.trove.util.Color;
 
 import java.util.List;
 
-// Demo ModConfig consumer (Trove SPEC §5.3). Extends ModConfigImpl for the
+// Demo ModConfig consumer. Extends ModConfigImpl for the
 // option registry and mixes in GameScopedFileStore so the config persists
 // to {gameDir}/config/examplemod.toml.
 //
@@ -21,7 +21,7 @@ import java.util.List;
 // FQNs because Allay puts the published library JARs on `compileOnly`;
 // shadowJar then rewrites every reference to `com.example.examplemod.trove.*`
 // at JAR-assembly time. The bundled JAR therefore carries no
-// `me.roundaround.trove.*` symbols, satisfying SPEC §6.5 coexistence.
+// `me.roundaround.trove.*` symbols, satisfying the per-consumer relocation contract.
 public final class ExampleModConfig extends ModConfigImpl implements GameScopedFileStore {
 
     public static final ExampleModConfig INSTANCE = new ExampleModConfig();

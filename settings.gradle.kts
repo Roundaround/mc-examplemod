@@ -1,7 +1,5 @@
 // examplemod — every-Allay-feature multi-loader integration example.
-// CONTINUATION.md C1 scaffold; companion to allay/examples/sample-consumer/
-// (single-loader DSL surface) and allay/examples/trove-bundle-test/ (Phase 11
-// library bundling). Three loader subprojects: fabric, neoforge, forge.
+// Three loader subprojects: fabric, neoforge, forge.
 
 pluginManagement {
     repositories {
@@ -19,7 +17,7 @@ pluginManagement {
 }
 
 // Note: NOT setting RepositoriesMode.PREFER_SETTINGS — Allay registers project-
-// level repositories per Allay SPEC §5.2; PREFER_SETTINGS would emit warnings
+// level repositories itself; PREFER_SETTINGS would emit warnings
 // about each.
 
 rootProject.name = "examplemod"
