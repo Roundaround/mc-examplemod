@@ -12,10 +12,10 @@ pluginManagement {
         gradlePluginPortal()
     }
     plugins {
-        // Overridable so CI can build against a published release without
-        // editing this file: -Pallay_version=0.1.0
+        // The released Allay this branch builds against. Overridable for
+        // development against a Maven-Local build: -Pallay_version=0.1.0-SNAPSHOT
         val allayVersion = providers.gradleProperty("allay_version")
-            .getOrElse("0.1.0-SNAPSHOT")
+            .getOrElse("0.1.1")
         id("me.roundaround.allay") version allayVersion
     }
 }

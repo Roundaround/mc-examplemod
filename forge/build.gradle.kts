@@ -15,10 +15,10 @@ plugins {
 // the bundle resolves and :forge:build produces a shaded jar like the other two
 // loaders.
 repositories {
-    // Maven Local first so a locally-published Trove wins during development,
-    // then the release repo so CI (and anyone else) can resolve without one.
-    // exclusiveContent keeps both from serving anything but Trove, and keeps
-    // anything else from serving Trove.
+    // Maven Local first so a locally-published Trove or Allay wins during
+    // development, then the release repo so CI (and anyone else) can resolve
+    // without one. exclusiveContent keeps both from serving anything but Trove
+    // and Allay's api artifact, and keeps anything else from serving those.
     exclusiveContent {
         forRepositories(
             mavenLocal(),
@@ -27,7 +27,7 @@ repositories {
                 url = uri("https://maven.rnda.dev/releases/")
             }
         )
-        filter { includeModuleByRegex("me\\.roundaround", "trove(-.+)?") }
+        filter { includeModuleByRegex("me\\.roundaround", "allay|trove(-.+)?") }
     }
 }
 
