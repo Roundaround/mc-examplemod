@@ -37,7 +37,7 @@ permissions:
 env:
   # The published Allay this branch builds against. Trove's version
   # comes from the per-loader build.gradle.kts BOM pin.
-  ALLAY_ARGS: "-Pallay_version=0.1.3"
+  ALLAY_ARGS: "-Pallay_version=0.1.4"
 
 jobs:
   build:
