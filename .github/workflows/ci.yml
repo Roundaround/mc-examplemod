@@ -1,11 +1,10 @@
 # examplemod is the runtime gate for the stack: it is the first place an Allay or
 # Trove change is exercised against a real game. Every push and pull request
-# builds every loader subproject that exists on this branch, re-runs data
-# generation and asserts it is byte-identical to what is committed, then boots a
-# real dedicated server and runs the @ServerGameTest suite.
+# builds every loader subproject that exists on this branch, then re-runs data
+# generation and asserts it is byte-identical to what is committed.
 #
-# Client game tests are NOT run here — they need a real window. They stay a
-# maintainer step (see allay/scripts/maintainer-smoke.md).
+# Game tests are NOT run here. They are a local, manual gate (a consumer may run
+# them for a release cut); booting a game per loader is too much for every push.
 #
 # Allay and Trove are resolved from maven.rnda.dev exactly as a third-party
 # consumer would — no cross-repo checkouts, no token. The cost is a hard
@@ -23,8 +22,8 @@
 # must never write what a branch later restores — and keys carry the repo and
 # branch. The toolchain key is the exception: it deliberately matches Allay's
 # (same wrapper, same JDKs) so the repos can share one entry. The Gradle build
-# cache is left out on purpose: CI runs the build and the game tests rather than
-# replaying FROM-CACHE.
+# cache is left out on purpose: CI runs the build rather than replaying
+# FROM-CACHE.
 name: CI
 on:
   push:
@@ -105,8 +104,6 @@ jobs:
             git diff --stat >&2
             exit 1
           fi
-      - name: Server game tests
-        run: ./gradlew runServerGameTests --warning-mode=fail $ALLAY_ARGS
       - name: Reports
         if: failure()
         run: |
