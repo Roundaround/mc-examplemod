@@ -15,7 +15,7 @@ pluginManagement {
         // The released Allay this branch builds against. Overridable for
         // development against a Maven-Local build: -Pallay_version=0.1.0-SNAPSHOT
         val allayVersion = providers.gradleProperty("allay_version")
-            .getOrElse("0.1.4")
+            .getOrElse("0.1.5")
         id("me.roundaround.allay") version allayVersion
     }
 }
