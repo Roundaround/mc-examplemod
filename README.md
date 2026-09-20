@@ -150,11 +150,10 @@ See Allay's `GenerateBundleInfoTask` / `GenerateConstantsTask` javadocs for the 
 
 ## Loader coverage
 
-This branch targets Minecraft 26.3 and builds on **Fabric and NeoForge** —
-NeoForge joined on its first 26.3 beta (`26.3.0.1-beta`). Forge is still waiting
-on an upstream 26.3 build; its subproject stays in-tree and re-enters
-`settings.gradle.kts` the moment one lands.
+This branch targets Minecraft 26.3 and builds on **Fabric, NeoForge and Forge**.
+NeoForge joined on its first 26.3 beta and Forge when Forge 66 shipped; until
+then each subproject stayed in-tree, out of `settings.gradle.kts`.
 
-The `26.2` and `26.1` branches build on all three loaders. A Minecraft line ships
+The `26.2` and `26.1` branches build on all three loaders too. A Minecraft line ships
 with whichever loaders have a build for it rather than waiting for the slowest
 one, which is the same rule Trove's own support matrix follows.

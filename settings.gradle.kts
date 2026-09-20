@@ -30,8 +30,7 @@ rootProject.name = "examplemod"
 // names are unique within this build, so Gradle's default capability
 // {group}:{project.name}:{version} stays unique per subproject — no need for
 // the path-rename dance Trove's twelve-subproject layout required.
-// forge deferred: no upstream 26.3 build yet (its subproject stays in-tree).
-listOf("fabric", "neoforge").forEach { loader ->
+listOf("fabric", "neoforge", "forge").forEach { loader ->
     val path = ":$loader"
     include(path)
     project(path).projectDir = file(loader)
