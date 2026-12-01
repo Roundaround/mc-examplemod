@@ -1,11 +1,8 @@
 # examplemod
 
-Every-Allay-feature multi-loader integration example. Lives at the workspace root (sibling to `allay/`, `trove/`, etc.) rather than under `allay/examples/` because it exercises the full surface across three loaders and a real bundled library — the smaller targeted examples already have homes:
+A multi-loader example mod that exercises [Allay](https://github.com/Roundaround/allay) and [Trove](https://github.com/Roundaround/trove) end to end: Fabric, NeoForge and Forge built from one tree, with Trove bundled in. It is the project to copy when starting a mod on the stack, and the first place an Allay or Trove change meets a real game. It is **not a published mod**.
 
-- `allay/examples/sample-consumer/` — single-loader DSL-surface demonstration.
-- `allay/examples/trove-bundle-test/` — Phase 11 library-bundling pipeline regression target.
-
-This project's purpose is the maintainer-only `runClient` smoke and the visual end-to-end demonstration of Allay + Trove, and it is **not a published mod**.
+Allay's own [`testProjects/`](https://github.com/Roundaround/allay/tree/main/testProjects) cover narrower slices: a single-loader DSL tour, a minimal library, and a version-compatibility canary.
 
 ## Layout
 
@@ -33,11 +30,11 @@ examplemod/
   forge/                     # loader=forge, loader_version — Forge 26.1+ (FMLJavaModLoadingContext entry)
 ```
 
-`common/` is **not** a Gradle subproject — its contents are wired into each loader subproject via `sourceSets.main.{java,resources}.srcDir(...)` and compiled three times. This mirrors Trove's layout (`trove/modules/{module}/common/`) and avoids the "common runtime artifact" trap.
+`common/` is **not** a Gradle subproject. Because the root applies Allay as an umbrella, Allay attaches `common/src/main/{java,resources}` to each loader subproject's main source set, so it is compiled three times and there is no "common" runtime artifact to ship.
 
 ## Running
 
-Each loader's `runClient` launches the dev game (needs OpenGL on the host):
+Run `./gradlew allaySetup` once after cloning. After that, each loader's `runClient` launches the dev game (needs OpenGL on the host):
 
 ```sh
 ./gradlew :fabric:runClient
@@ -57,12 +54,7 @@ Each loader uses its own idiomatic registry mechanism, sharing the same `Identif
 | NeoForge | `@Mod("examplemod")` constructor `(IEventBus modBus, ModContainer container)` — auto-recognized as MAIN by Allay (no `@Entrypoint(MAIN)` needed) and validated against `mod_id` at `populateModResources` time. | `DeferredRegister.Blocks` + `DeferredRegister.Items` keyed on the namespace; `registerSimpleBlock(name, Supplier<Properties>)` and `registerSimpleBlockItem(DeferredHolder)` defer instance construction until NeoForge's `RegisterEvent` fan-out. `NeoForgeMod` constructor calls `NeoForgeBlocks.register(modBus)` to bind both DeferredRegisters to the consumer mod bus. |
 | Forge | `@Mod("examplemod")` constructor `(FMLJavaModLoadingContext context)` — the mod bus is reached through `context.getModBusGroup()`, and mod-bus events via each event type's static `BUS` field or `Event.getBus(busGroup)`. Same `@Mod`-as-MAIN auto-recognition as NeoForge. | `DeferredRegister.create(ForgeRegistries.BLOCKS / .ITEMS, namespace)` + `RegistryObject<T>`-returning `register(name, Supplier)`; bound via `DeferredRegister.register(BusGroup)`. `ForgeMod` calls `ForgeBlocks.register(context.getModBusGroup())`. Creative-tab insertion via `BuildCreativeModeTabContentsEvent.BUS`. |
 
-Block resources (blockstate, models, lang entry) live in `common/src/main/resources/` and ship to all three loader JARs unchanged. The block model parents `minecraft:block/cube_all` with `minecraft:block/stone` as the texture, so no custom PNG is required — the block visually looks like stone but has its own ID, registration entry, and lang label (`Example Block`). Allay's lang merger picks up the consumer's `block.examplemod.example_block` entry via the multi-source-dir fix in upstream Allay (commit `9bf4623`); the bundled `assets/examplemod/lang/en_us.json` carries 71 keys total (70 from Trove + this one).
-
-`runClient` on NeoForge is unblocked by Allay's A2 fix
-(`net.neoforged.fml.startup.Client` + userdev `runs.{type}` integration). All
-three loaders `build` cleanly; the `runClient` launches are maintainer-only
-OpenGL smoke tests.
+Block resources (blockstate, models, lang entry) live in `common/src/main/resources/` and ship to all three loader JARs unchanged. The block model parents `minecraft:block/cube_all` with `minecraft:block/stone` as the texture, so no custom PNG is required — the block visually looks like stone but has its own ID, registration entry, and lang label (`Example Block`). Allay's lang merge folds the consumer's `block.examplemod.example_block` entry into the same `assets/examplemod/lang/en_us.json` as Trove's bundled keys.
 
 ## Per-loader runtime dispatch: Java SPI / `ServiceLoader`
 
@@ -104,11 +96,11 @@ JAR via the same `processResources` pipeline the FMJ / TOML manifests use.
 Verifiable via `jar tf` on the assembled JARs:
 
 ```sh
-unzip -p fabric/build/libs/examplemod-0.1.0+26.1.jar \
+unzip -p fabric/build/libs/examplemod-0.1.0+26.2.jar \
   META-INF/services/com.example.examplemod.platform.services.IPlatformHelper
 # -> com.example.examplemod.fabric.platform.FabricPlatformHelper
 
-unzip -p neoforge/build/libs/examplemod-0.1.0+26.1.jar \
+unzip -p neoforge/build/libs/examplemod-0.1.0+26.2.jar \
   META-INF/services/com.example.examplemod.platform.services.IPlatformHelper
 # -> com.example.examplemod.neoforge.platform.NeoForgePlatformHelper
 ```
@@ -143,7 +135,7 @@ The two classes serve complementary roles, not duplicate ones:
 |---|---|---|
 | Namespace | Consumer (`com.example.examplemod.generated`) | Library (`me.roundaround.trove.gen`) — relocated to `com.example.examplemod.trove.gen` in the shipped JAR |
 | Readers | The consumer mod's own source code | The bundled library's compiled bytecode |
-| Why it exists | Compile-time access to identity + user-defined constants | The library is built **standalone** (no consumer exists yet at library-publish time), so its source code cannot reference a consumer class by name. The library reads its own `BundleInfo` stub at compile time; Shadow's Phase 11e relocation rewrites the FQN at consumer-build time so the bytecode resolves to the consumer-specific copy at runtime. |
+| Why it exists | Compile-time access to identity + user-defined constants | The library is built **standalone** (no consumer exists yet at library-publish time), so its source code cannot reference a consumer class by name. The library reads its own `BundleInfo` stub at compile time; Allay's Shadow relocation rewrites the FQN at consumer-build time so the bytecode resolves to the consumer-specific copy at runtime. |
 | Loader info? | Yes — `LOADER` + `LOADER_VERSION` (per-loader value) | No — the library declares its loader axis at its own publish coordinates |
 
 See Allay's `GenerateBundleInfoTask` / `GenerateConstantsTask` javadocs for the full design rationale.
