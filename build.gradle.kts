@@ -65,9 +65,9 @@ allay {
     displayName.set("Example Mod")
     description.set("Every-Allay-feature multi-loader integration example.")
     authors.set(listOf("Roundaround"))
-    repository.set("https://github.com/Roundaround/examplemod")
-    homepage.set("https://github.com/Roundaround/examplemod")
-    issues.set("https://github.com/Roundaround/examplemod/issues")
+    repository.set("https://github.com/Roundaround/mc-examplemod")
+    homepage.set("https://github.com/Roundaround/mc-examplemod")
+    issues.set("https://github.com/Roundaround/mc-examplemod/issues")
 
     // Modrinth. projectId is a placeholder slug — real
     // publishing requires `modrinth_token` in gradle.properties. The
