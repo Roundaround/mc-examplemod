@@ -143,7 +143,7 @@ See Allay's `GenerateBundleInfoTask` / `GenerateConstantsTask` javadocs for the 
 ## Loader coverage
 
 This branch targets Minecraft 26.2 and builds on **all three loaders** — Fabric,
-NeoForge and Forge — against Trove 1.6.2+26.2.
+NeoForge and Forge — against Trove 1.6.3+26.2.
 
 `main` carries the newest Minecraft line and is Fabric-only until NeoForge and
 Forge ship builds for it; this branch is the place to look for a worked
