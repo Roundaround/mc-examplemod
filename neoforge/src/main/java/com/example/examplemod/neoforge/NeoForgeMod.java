@@ -25,7 +25,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
 @Mod("examplemod")
 public final class NeoForgeMod {
     public NeoForgeMod(IEventBus modBus, ModContainer container) {
-        // EX-002: SPI dispatch happens inside common-side PlatformBanner.
+        // SPI dispatch happens inside common-side PlatformBanner.
         PlatformBanner.logActivePlatform();
         // Trove no longer self-registers as a @Mod on NeoForge — the
         // consumer drives the bootstrap explicitly. After Allay relocates

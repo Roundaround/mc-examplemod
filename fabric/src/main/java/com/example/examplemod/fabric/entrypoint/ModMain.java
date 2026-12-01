@@ -24,7 +24,7 @@ import net.fabricmc.api.ModInitializer;
 public final class ModMain implements ModInitializer {
     @Override
     public void onInitialize() {
-        // EX-002: SPI dispatch happens inside common-side PlatformBanner.
+        // SPI dispatch happens inside common-side PlatformBanner.
         // The active loader's META-INF/services entry routes to the right
         // IPlatformHelper impl with no loader-specific symbol on the
         // common side and no per-loader gate in the call path.
